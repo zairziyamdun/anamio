@@ -8,5 +8,8 @@ coverage/
 .env.*
 !.env.example
 
+# Черновики заявки: репозиторий открытый, в них цена и личные данные
+/private/
+
 # Клиент Prisma создаётся при pnpm install
 backend/src/generated/

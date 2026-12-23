@@ -1,0 +1,11 @@
+.git
+.github
+.claude
+docs
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+backend/src/generated

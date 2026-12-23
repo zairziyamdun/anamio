@@ -26,6 +26,14 @@ export class Env {
   @Max(65535)
   PORT: number = 3000;
 
+  /**
+   * Сколько прокси стоит перед сервером. 0 — ни одного: иначе клиент подделает свой адрес
+   * заголовком X-Forwarded-For и обойдёт лимит попыток входа
+   */
+  @IsInt()
+  @Min(0)
+  TRUST_PROXY: number = 0;
+
   @IsString()
   @MinLength(32)
   JWT_SECRET: string;
