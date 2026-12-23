@@ -1,4 +1,4 @@
-import type { IntakeSummary } from '../doctor/summary';
+import type { IntakeSummary } from '@anamio/shared';
 
 export interface EmrEntry {
   intakeId: string;

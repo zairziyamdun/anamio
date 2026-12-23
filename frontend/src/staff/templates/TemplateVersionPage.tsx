@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { api } from '../../api/client';
 import { useLocale } from '../../i18n/use-locale';
+import { Icon } from '../../ui/icons';
 import { LoadState } from '../LoadState';
+import { PageHeader } from '../PageHeader';
 import { useLoad } from '../use-load';
 import { TemplateEditor } from './TemplateEditor';
 import { TemplatePreview } from './TemplatePreview';
@@ -23,16 +25,23 @@ function Version({ id }: { id: string }) {
 
   return (
     <>
-      <Link to="/staff/templates">← {t('builder.back')}</Link>
+      <Link className="back" to="/staff/templates">
+        <Icon name="chevron" />
+        {t('builder.back')}
+      </Link>
       {!data && <LoadState status={status} reload={reload} />}
       {data?.status === 'DRAFT' && (
         <TemplateEditor key={data.updatedAt} version={data} reload={reload} />
       )}
       {data?.status === 'PUBLISHED' && (
         <>
-          <h1>{locale === 'kk' ? data.titleKk : data.titleRu}</h1>
-          <p>{t('builder.published', { number: data.number })}</p>
-          <TemplatePreview questions={data.questions} />
+          <PageHeader
+            title={locale === 'kk' ? data.titleKk : data.titleRu}
+            text={t('builder.published', { number: data.number })}
+          />
+          <div className="stack preview">
+            <TemplatePreview questions={data.questions} />
+          </div>
         </>
       )}
     </>

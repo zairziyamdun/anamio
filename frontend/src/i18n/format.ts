@@ -32,6 +32,11 @@ const MONTHS: Record<Locale, string[]> = {
   ],
 };
 
+const WEEKDAYS: Record<Locale, string[]> = {
+  ru: ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'],
+  kk: ['жексенбі', 'дүйсенбі', 'сейсенбі', 'сәрсенбі', 'бейсенбі', 'жұма', 'сенбі'],
+};
+
 const time = new Intl.DateTimeFormat('ru', {
   timeZone: CLINIC_TIME_ZONE,
   hour: '2-digit',
@@ -45,6 +50,12 @@ export const formatTime = (moment: string): string => time.format(new Date(momen
 export function formatDateTime(moment: string, locale: Locale): string {
   const [, month, day] = clinicDate(new Date(moment)).split('-').map(Number);
   return `${day} ${MONTHS[locale][(month ?? 1) - 1]}, ${formatTime(moment)}`;
+}
+
+/** День недели и дата без времени: YYYY-MM-DD → «четверг, 24 декабря». */
+export function formatDay(date: string, locale: Locale): string {
+  const day = new Date(`${date}T00:00:00Z`);
+  return `${WEEKDAYS[locale][day.getUTCDay()]}, ${day.getUTCDate()} ${MONTHS[locale][day.getUTCMonth()]}`;
 }
 
 /** Дата без времени: YYYY-MM-DD → ДД.ММ.ГГГГ */

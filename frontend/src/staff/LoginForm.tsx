@@ -1,8 +1,10 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { api } from '../api/client';
 import type { components } from '../api/schema';
 import { LocaleSwitch } from '../ui/LocaleSwitch';
+import { LogoMark } from '../ui/LogoMark';
 import { Notice } from '../ui/Notice';
 
 type User = components['schemas']['UserDto'];
@@ -31,10 +33,19 @@ export function LoginForm({ onLogin }: { onLogin: (user: User) => void }) {
   }
 
   return (
-    <main className="page">
-      <LocaleSwitch />
+    <main className="staff login">
+      <div className="login-top">
+        <Link to="/" className="brand">
+          <LogoMark />
+          Anamio
+        </Link>
+        <LocaleSwitch compact />
+      </div>
       <form className="card" onSubmit={(event) => void login(event)}>
-        <h1>{t('login.title')}</h1>
+        <div>
+          <h1>{t('login.title')}</h1>
+          <p className="hint">{t('login.description')}</p>
+        </div>
         {error && <Notice tone="error" title={error} />}
         <label className="field">
           {t('login.email')}
@@ -60,6 +71,7 @@ export function LoginForm({ onLogin }: { onLogin: (user: User) => void }) {
           {t('login.submit')}
         </button>
       </form>
+      <Link to="/">{t('login.toSite')}</Link>
     </main>
   );
 }

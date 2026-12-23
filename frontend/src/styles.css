@@ -62,10 +62,6 @@ body {
   padding: 1.5rem 1rem 3rem;
 }
 
-.page-wide {
-  max-width: 60rem;
-}
-
 .page > *,
 .card > * {
   margin-block: 0;
@@ -170,8 +166,7 @@ a {
   cursor: not-allowed;
 }
 
-.actions,
-.toolbar {
+.actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -394,42 +389,7 @@ progress {
   --notice-foreground: var(--info-foreground);
 }
 
-/* Кабинет */
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: center;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--surface);
-}
-
-.topbar nav {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.topbar nav a {
-  white-space: nowrap;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 2px solid transparent;
-  border-radius: 0.5rem 0.5rem 0 0;
-  text-decoration: none;
-}
-
-.topbar nav a:hover {
-  background: var(--surface-hover);
-}
-
-.topbar nav a[aria-current='page'] {
-  border-bottom-color: var(--action-primary);
-  font-weight: 600;
-  background: var(--surface-selected);
-}
-
+/* Кабинет: каркас и страницы — staff/staff.css */
 .list,
 .messages {
   display: grid;
@@ -441,35 +401,6 @@ progress {
 
 .messages p {
   white-space: pre-line;
-}
-
-.list-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: 0.75rem;
-  color: var(--foreground);
-  background: var(--surface);
-  text-decoration: none;
-}
-
-a.list-row:hover {
-  background: var(--surface-hover);
-}
-
-.list-row time {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.list-main {
-  display: grid;
-  flex: 1;
-  min-width: 12rem;
 }
 
 .status {

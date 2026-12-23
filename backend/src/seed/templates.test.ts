@@ -1,6 +1,11 @@
-import { type Answers, type AnswerValue, templateProblems, visibleQuestions } from '@anamio/shared';
+import {
+  type Answers,
+  type AnswerValue,
+  buildSummary,
+  templateProblems,
+  visibleQuestions,
+} from '@anamio/shared';
 import { describe, expect, it } from 'vitest';
-import { buildSummary } from '../doctor/summary';
 import { SEED_TEMPLATES } from './templates';
 
 const answers = (values: Record<string, AnswerValue>): Answers => new Map(Object.entries(values));

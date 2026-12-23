@@ -1,0 +1,291 @@
+/* Демо: одна рамка постоянной высоты, внутри — экран пациента или врача */
+.demo-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 2rem clamp(2rem, 4vw, 4rem);
+}
+
+/* Вкладки устроены как переключатель языка в шапке */
+.demo-tabs {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 1rem;
+  background: var(--background);
+}
+
+/* Плашка выбранной вкладки переезжает между половинами */
+.demo-tabs::before {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc((100% - 0.75rem) / 2);
+  border-radius: 0.8125rem;
+  background: var(--action-primary);
+  transition: transform 0.45s cubic-bezier(0.2, 0, 0, 1);
+  content: '';
+}
+
+.demo-tabs[data-tab='doctor']::before {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
+.demo-tabs button {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  align-content: center;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.8125rem;
+  font: inherit;
+  color: var(--foreground-secondary);
+  background: none;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.demo-tabs strong {
+  font-weight: 600;
+}
+
+.demo-tabs span {
+  font-size: 0.9375rem;
+}
+
+.demo-tabs button:hover {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+.demo-tabs button[aria-selected='true'] {
+  color: var(--action-primary-foreground);
+  background: none;
+}
+
+/* Оба экрана лежат в одной ячейке: смена вкладки не меняет высоту страницы */
+.demo-stage {
+  display: grid;
+  height: 42rem;
+}
+
+.demo-stage > * {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  scrollbar-width: thin;
+  transition:
+    opacity 0.35s,
+    transform 0.45s cubic-bezier(0.2, 0, 0.2, 1),
+    visibility 0.35s;
+}
+
+.demo-stage > [hidden] {
+  display: grid;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.demo-stage .phone {
+  justify-self: center;
+  width: min(100%, 25rem);
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.demo-stage .phone[hidden] {
+  transform: translateX(-2rem);
+}
+
+.demo-stage .window[hidden] {
+  transform: translateX(2rem);
+}
+
+.demo-stage .window {
+  gap: 1.25rem;
+  padding-bottom: 0;
+  border-radius: var(--radius);
+}
+
+.demo-stage .phone > .card {
+  padding: 1.125rem;
+}
+
+/* Новый вопрос подхватывает взгляд, но не двигает раскладку */
+.demo-stage .phone :is(.card > h1, .card > .choices, .card > .scale, .card > textarea) {
+  animation: question 0.35s backwards;
+}
+
+@keyframes question {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+}
+
+/* Решение врача всегда на виду, даже если сводка длиннее окна */
+.demo-confirm {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  align-self: end;
+  box-sizing: border-box;
+  min-height: 6rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--border-control);
+  background: var(--background);
+}
+
+.demo-confirm > p {
+  flex: 1 1 14rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.demo-confirm > .notice {
+  flex: 1;
+}
+
+/* Галочка подтверждения прорисовывается слева направо */
+.demo-confirm .notice-icon {
+  animation: confirm-check 0.5s 0.1s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+@keyframes confirm-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.demo-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: start;
+}
+
+.demo-note {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.demo-saved {
+  margin-top: auto;
+  font-size: 0.9375rem;
+}
+
+.demo-outline {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.demo-outline > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.demo-outline p {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+
+.demo-outline > div > div {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+/* Место под уточняющий вопрос занято заранее */
+.demo-outline > div:not(:last-child) > div {
+  min-height: 1.25rem;
+}
+
+.demo-outline span {
+  position: relative;
+  overflow: hidden;
+  width: 85%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--stroke-idle);
+}
+
+.demo-outline span:nth-child(2) {
+  width: 60%;
+}
+
+.demo-outline span:nth-child(3) {
+  width: 72%;
+}
+
+.demo-outline span::after {
+  position: absolute;
+  inset: 0;
+  background: var(--action-primary);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1);
+  content: '';
+}
+
+.demo-outline .filled::after {
+  transform: none;
+}
+
+@media (max-width: 62rem) {
+  .demo-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Пояснение под экраном разной длины: место рассчитано на самое длинное */
+  .demo-aside {
+    min-height: 29rem;
+  }
+}
+
+@media (max-width: 47.5rem) {
+  .demo-frame.panel {
+    margin-inline: -0.5rem;
+    padding: 0.75rem;
+  }
+
+  .demo-tabs button {
+    padding-inline: 0.5rem;
+  }
+
+  .demo-tabs span {
+    display: none;
+  }
+
+  .demo-aside {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing *,
+  .landing *::before,
+  .landing *::after,
+  .landing *::details-content {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}

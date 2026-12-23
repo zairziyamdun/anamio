@@ -1,5 +1,7 @@
-import { type Answers, type AnswerValue, type TemplateQuestion, visibleQuestions } from '@anamio/shared';
-import type { QuestionTag } from '../generated/prisma/client';
+import { type Answers, type AnswerValue, visibleQuestions } from './form.js';
+import type { QuestionTag, TemplateQuestion } from './template.js';
+
+/** Сводка для врача. Одна реализация: её показывает и кабинет, и демо на главной. */
 
 export interface SummaryItem {
   questionId: string;

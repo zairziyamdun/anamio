@@ -2,8 +2,10 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import { useLocale } from '../i18n/use-locale';
+import { Icon } from '../ui/icons';
 import { Notice } from '../ui/Notice';
 import { LoadState } from './LoadState';
+import { PageHeader } from './PageHeader';
 import { useLoad } from './use-load';
 
 const REFRESH_MS = 3000;
@@ -22,14 +24,18 @@ export function DemoPhonePage() {
 
   return (
     <>
-      <h1>{t('staff.demoPhone')}</h1>
-      {status === 404 ? (
-        <Notice tone="info" title={t('demo.disabled')} />
-      ) : (
-        <p>{t('demo.description')}</p>
-      )}
+      <PageHeader
+        title={t('staff.demoPhone')}
+        text={status !== 404 && t('demo.description')}
+      />
+      {status === 404 && <Notice tone="info" title={t('demo.disabled')} />}
       {!data && status !== 404 && <LoadState status={status} reload={reload} />}
-      {data?.length === 0 && <p>{t('demo.empty')}</p>}
+      {data?.length === 0 && (
+        <div className="empty">
+          <Icon name="mail" />
+          <p>{t('demo.empty')}</p>
+        </div>
+      )}
       <ul className="messages">
         {data?.map((message) => (
           <li key={`${message.sentAt}${message.text}`} className="card">
