@@ -123,6 +123,8 @@ describe('вход и роли', () => {
   it('ограничивает число попыток входа', async () => {
     for (let attempt = 0; attempt < 10; attempt++) await login('bad').expect(400);
     await login('bad').expect(429);
+    // Без прокси чужому заголовку не верим: иначе лимит легко обойти
+    await login('bad').set('X-Forwarded-For', '203.0.113.7').expect(429);
   });
 
   it('закрывает маршруты без входа и проверяет роль', async () => {
