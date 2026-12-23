@@ -1,7 +1,9 @@
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  // Явно: иначе Prisma берёт .ts из tsconfig, и собранный сервер не запускается
+  importFileExtension = "js"
 }
 
 datasource db {
