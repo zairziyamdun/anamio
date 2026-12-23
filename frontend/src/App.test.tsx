@@ -1,35 +1,34 @@
+import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
-import { api } from './api/client';
 import i18n from './i18n';
+
+const open = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
 
 describe('App', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('ru');
   });
 
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-  });
+  afterEach(cleanup);
 
   it('переключает язык и запоминает выбор', async () => {
-    vi.spyOn(api, 'GET').mockResolvedValue({ data: { status: 'ok' }, response: new Response() });
-    render(<App />);
-    expect(screen.getByRole('status').textContent).toBe('Проверяем связь с сервером…');
-    await screen.findByText('Сервер доступен');
-
+    open('/');
     fireEvent.click(screen.getByRole('button', { name: 'Қазақша' }));
-
     await screen.findByRole('heading', { name: 'Қабылдау алдындағы сауалнама' });
     expect(document.documentElement.lang).toBe('kk');
     expect(localStorage.getItem('anamio.locale')).toBe('kk');
   });
 
-  it('сообщает, что сервер недоступен', async () => {
-    vi.spyOn(api, 'GET').mockRejectedValue(new TypeError('Failed to fetch'));
-    render(<App />);
-    await screen.findByText('Нет связи с сервером');
+  it('по ссылке пациента сначала просит код', async () => {
+    open(`/i/${'a'.repeat(32)}`);
+    await screen.findByRole('button', { name: 'Получить код' });
   });
 });

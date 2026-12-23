@@ -9,6 +9,9 @@ export const SESSION_COOKIE = 'anamio_session';
 /** Рабочая смена */
 export const SESSION_TTL_SECONDS = 12 * 60 * 60;
 
+/** Сессии сотрудников и пациентов подписаны одним ключом, но не взаимозаменяемы */
+const AUDIENCE = 'staff';
+
 const PUBLIC_FIELDS = { id: true, email: true, fullName: true, role: true } as const;
 
 @Injectable()
@@ -52,7 +55,7 @@ export class AuthService implements OnModuleInit {
       role: found.role,
     };
     await this.audit.record('auth.login', { type: 'USER', id: user.id, ip });
-    return { user, token: await this.jwt.signAsync({}, { subject: user.id }) };
+    return { user, token: await this.jwt.signAsync({}, { subject: user.id, audience: AUDIENCE }) };
   }
 
   async logout(userId: string, ip?: string): Promise<void> {
@@ -64,7 +67,7 @@ export class AuthService implements OnModuleInit {
     if (typeof token !== 'string') return null;
     let userId: string;
     try {
-      userId = (await this.jwt.verifyAsync<{ sub: string }>(token)).sub;
+      userId = (await this.jwt.verifyAsync<{ sub: string }>(token, { audience: AUDIENCE })).sub;
     } catch {
       return null;
     }

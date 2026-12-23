@@ -98,13 +98,15 @@ model User {
 }
 
 model Patient {
-  id        String   @id @default(uuid()) @db.Uuid
-  fullName  String
-  birthDate DateTime @db.Date
-  phone     String
-  locale    Locale   @default(ru)
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  id             String   @id @default(uuid()) @db.Uuid
+  fullName       String
+  birthDate      DateTime @db.Date
+  phone          String
+  /// Чат, который пациент привязал, запустив бота
+  telegramChatId String?
+  locale         Locale   @default(ru)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
 
   appointments Appointment[]
   emrRecords   EmrRecord[]
@@ -167,7 +169,7 @@ model Question {
   required  Boolean      @default(false)
   textRu    String
   textKk    String
-  /// Варианты выбора: [{ value, ru, kk }]
+  /// Варианты выбора: QuestionOption[] из @anamio/shared
   options   Json?
   scaleMin  Int?
   scaleMax  Int?
@@ -205,15 +207,35 @@ model Intake {
   /// Ключ попытки отправки: повтор с тем же ключом не создаёт дубль
   submissionKey     String?      @unique @db.Uuid
   submittedAt       DateTime?    @db.Timestamptz(3)
+  /// Хеш одноразового токена из QR для привязки Telegram
+  bindTokenHash     String?      @unique
+  /// Хеш токена из ссылки на анкету. Ссылка действует до начала приёма или отправки
+  linkTokenHash     String?      @unique
   createdAt         DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
 
   appointment     Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
   templateVersion TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Restrict)
   answers         Answer[]
+  accessCodes     AccessCode[]
   emrRecord       EmrRecord?
 
   @@index([templateVersionId])
+}
+
+/// Одноразовый код входа пациента
+model AccessCode {
+  id         String    @id @default(uuid()) @db.Uuid
+  intakeId   String    @db.Uuid
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  intake Intake @relation(fields: [intakeId], references: [id], onDelete: Cascade)
+
+  @@index([intakeId, createdAt])
 }
 
 /// Значение ответа хранится только зашифрованным

@@ -14,7 +14,9 @@ const secrets = {
   SEED_PASSWORD: () => randomBytes(12).toString('base64url'),
 };
 
-const missing = Object.keys(example).filter((name) => !current[name]);
+const missing = Object.keys(example).filter(
+  (name) => !(name in current) || (secrets[name] && !current[name]),
+);
 if (missing.length > 0) {
   const lines = missing.map((name) => `${name}=${example[name] || (secrets[name]?.() ?? '')}`);
   appendFileSync(target, `\n${lines.join('\n')}\n`, { mode: 0o600 });

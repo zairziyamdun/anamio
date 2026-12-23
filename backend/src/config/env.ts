@@ -3,7 +3,9 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
+  IsUrl,
   Max,
   Min,
   MinLength,
@@ -31,6 +33,18 @@ export class Env {
   @IsString()
   @IsNotEmpty()
   ENCRYPTION_KEYS: string;
+
+  /** Адрес сайта для ссылок пациенту */
+  @IsUrl({ require_tld: false, require_protocol: true, protocols: ['http', 'https'] })
+  PUBLIC_URL: string = 'http://localhost:5173';
+
+  @IsOptional()
+  @IsString()
+  TELEGRAM_BOT_TOKEN?: string;
+
+  /** Показывать сообщения пациентам админу вместо отправки; только без Telegram */
+  @IsIn(['true', 'false'])
+  DEMO_INBOX: string = 'false';
 }
 
 /** Проверяет окружение при старте. Значения в ошибку не попадают: там могут быть секреты. */

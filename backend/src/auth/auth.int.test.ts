@@ -145,12 +145,13 @@ describe('вход и роли', () => {
     await agent.get('/api/auth/me').expect(401);
   });
 
-  it('отклоняет просроченный токен и чужую подпись', async () => {
+  it('отклоняет просроченный токен, токен пациента и чужую подпись', async () => {
     const user = await createUser();
     const jwt = app.get(JwtService, { strict: false });
     const tokens = [
-      jwt.sign({}, { subject: user.id, expiresIn: -1 }),
-      new JwtService({ secret: 'another-secret' }).sign({}, { subject: user.id }),
+      jwt.sign({}, { subject: user.id, audience: 'staff', expiresIn: -1 }),
+      jwt.sign({}, { subject: user.id, audience: 'patient' }),
+      new JwtService({ secret: 'another-secret' }).sign({}, { subject: user.id, audience: 'staff' }),
     ];
     for (const token of tokens) {
       await request(app.getHttpServer())

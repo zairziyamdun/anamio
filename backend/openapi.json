@@ -116,6 +116,614 @@
           "Health"
         ]
       }
+    },
+    "/api/intake/access/code": {
+      "post": {
+        "operationId": "requestAccessCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "410": {
+            "description": "Ссылка не действует, анкета отправлена или приём начался"
+          },
+          "429": {
+            "description": "Код недавно отправлен"
+          }
+        },
+        "summary": "Прислать код в привязанный чат",
+        "tags": [
+          "Intake"
+        ]
+      }
+    },
+    "/api/intake/access/verify": {
+      "post": {
+        "operationId": "verifyAccessCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Сессия — в httpOnly cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeSessionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Неверный или просроченный код"
+          },
+          "410": {
+            "description": "Ссылка не действует, анкета отправлена или приём начался"
+          },
+          "429": {
+            "description": "Слишком много попыток"
+          }
+        },
+        "summary": "Войти в анкету по коду",
+        "tags": [
+          "Intake"
+        ]
+      }
+    },
+    "/api/intake/{id}": {
+      "get": {
+        "operationId": "getIntake",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeFormDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужен вход по коду"
+          },
+          "410": {
+            "description": "Ссылка не действует, анкета отправлена или приём начался"
+          }
+        },
+        "summary": "Вопросы и сохранённые ответы",
+        "tags": [
+          "Intake"
+        ]
+      }
+    },
+    "/api/intake/{id}/consent": {
+      "post": {
+        "operationId": "giveConsent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Нужен вход по коду"
+          },
+          "410": {
+            "description": "Ссылка не действует, анкета отправлена или приём начался"
+          }
+        },
+        "summary": "Согласие на обработку данных",
+        "tags": [
+          "Intake"
+        ]
+      }
+    },
+    "/api/intake/{id}/answers": {
+      "put": {
+        "operationId": "saveAnswers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAnswersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Нужен вход по коду"
+          },
+          "409": {
+            "description": "Нет согласия на обработку данных"
+          },
+          "410": {
+            "description": "Ссылка не действует, анкета отправлена или приём начался"
+          }
+        },
+        "summary": "Автосохранение изменённых ответов",
+        "tags": [
+          "Intake"
+        ]
+      }
+    },
+    "/api/intake/{id}/submit": {
+      "post": {
+        "operationId": "submitIntake",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmittedDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужен вход по коду"
+          },
+          "409": {
+            "description": "Нет согласия или анкета отправлена другой попыткой"
+          },
+          "410": {
+            "description": "Ссылка не действует, анкета отправлена или приём начался"
+          }
+        },
+        "summary": "Отправить анкету врачу",
+        "tags": [
+          "Intake"
+        ]
+      }
+    },
+    "/api/appointments": {
+      "get": {
+        "operationId": "listAppointments",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "День по времени клиники",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Приёмы за день",
+        "tags": [
+          "Appointments"
+        ]
+      },
+      "post": {
+        "operationId": "createAppointment",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Нет опубликованной анкеты для специальности"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Записать пациента на приём",
+        "tags": [
+          "Appointments"
+        ]
+      }
+    },
+    "/api/appointments/{id}/invitation": {
+      "post": {
+        "operationId": "inviteToIntake",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Анкета отправлена или приём начался"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Новый QR для привязки Telegram; прежние QR и ссылка перестают действовать",
+        "tags": [
+          "Appointments"
+        ]
+      }
+    },
+    "/api/doctors": {
+      "get": {
+        "operationId": "listDoctors",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DoctorDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Врачи",
+        "tags": [
+          "Appointments"
+        ]
+      }
+    },
+    "/api/patients": {
+      "get": {
+        "operationId": "listPatients",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Пациенты",
+        "tags": [
+          "Appointments"
+        ]
+      }
+    },
+    "/api/demo/messages": {
+      "get": {
+        "operationId": "listDemoMessages",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DemoMessageDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Демо-режим выключен"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Сообщения пациентам",
+        "tags": [
+          "Demo"
+        ]
+      }
+    },
+    "/api/demo/start": {
+      "post": {
+        "operationId": "startDemoBot",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "Демо-режим выключен"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Запустить бота вместо пациента",
+        "tags": [
+          "Demo"
+        ]
+      }
+    },
+    "/api/doctor/appointments": {
+      "get": {
+        "operationId": "listMyAppointments",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "День по времени клиники",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Мои приёмы за день",
+        "tags": [
+          "Doctor"
+        ]
+      }
+    },
+    "/api/doctor/appointments/{id}": {
+      "get": {
+        "operationId": "getAppointmentCard",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentCardDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Приёма нет или он у другого врача"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Карта приёма со сводкой",
+        "tags": [
+          "Doctor"
+        ]
+      }
+    },
+    "/api/doctor/appointments/{id}/confirm": {
+      "post": {
+        "operationId": "confirmIntake",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentCardDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Приёма нет или он у другого врача"
+          },
+          "409": {
+            "description": "Анкета ещё не отправлена"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Подтвердить и записать в ЭМК",
+        "tags": [
+          "Doctor"
+        ]
+      }
     }
   },
   "info": {
@@ -199,6 +807,682 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "LinkDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Токен из ссылки на анкету"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "VerifyCodeDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Токен из ссылки на анкету"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "token",
+          "code"
+        ]
+      },
+      "IntakeSessionDto": {
+        "type": "object",
+        "properties": {
+          "intakeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "intakeId"
+        ]
+      },
+      "Locale": {
+        "type": "string",
+        "enum": [
+          "ru",
+          "kk"
+        ]
+      },
+      "QuestionType": {
+        "type": "string",
+        "enum": [
+          "SINGLE_CHOICE",
+          "MULTIPLE_CHOICE",
+          "SCALE",
+          "TEXT",
+          "DATE"
+        ]
+      },
+      "QuestionOptionDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "ru": {
+            "type": "string"
+          },
+          "kk": {
+            "type": "string"
+          },
+          "negative": {
+            "type": "boolean",
+            "description": "Не сочетается с другими вариантами"
+          }
+        },
+        "required": [
+          "value",
+          "ru",
+          "kk"
+        ]
+      },
+      "QuestionConditionDto": {
+        "type": "object",
+        "properties": {
+          "sourceQuestionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "EQUALS",
+              "NOT_EQUALS",
+              "INCLUDES",
+              "GREATER_THAN",
+              "LESS_THAN"
+            ]
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sourceQuestionId",
+          "operator",
+          "value"
+        ]
+      },
+      "QuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionType"
+              }
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "textRu": {
+            "type": "string"
+          },
+          "textKk": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionOptionDto"
+            }
+          },
+          "scaleMin": {
+            "type": "number",
+            "nullable": true
+          },
+          "scaleMax": {
+            "type": "number",
+            "nullable": true
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionConditionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "required",
+          "textRu",
+          "textKk",
+          "options",
+          "scaleMin",
+          "scaleMax",
+          "conditions"
+        ]
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "nullable": true,
+            "description": "null — ответ стёрт"
+          }
+        },
+        "required": [
+          "questionId",
+          "value"
+        ]
+      },
+      "IntakeFormDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titleRu": {
+            "type": "string"
+          },
+          "titleKk": {
+            "type": "string"
+          },
+          "doctorName": {
+            "type": "string"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          },
+          "consentAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionDto"
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "titleRu",
+          "titleKk",
+          "doctorName",
+          "startsAt",
+          "locale",
+          "consentAt",
+          "questions",
+          "answers"
+        ]
+      },
+      "ConsentDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          }
+        },
+        "required": [
+          "locale"
+        ]
+      },
+      "SaveAnswersDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerDto"
+            }
+          }
+        },
+        "required": [
+          "locale",
+          "answers"
+        ]
+      },
+      "SubmitDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerDto"
+            }
+          },
+          "submissionKey": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ключ попытки: повтор с ним не создаёт дубль"
+          }
+        },
+        "required": [
+          "locale",
+          "answers",
+          "submissionKey"
+        ]
+      },
+      "SubmittedDto": {
+        "type": "object",
+        "properties": {
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "submittedAt"
+        ]
+      },
+      "PatientDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "birthDate"
+        ]
+      },
+      "Specialty": {
+        "type": "string",
+        "enum": [
+          "THERAPIST",
+          "PEDIATRICIAN",
+          "DENTIST",
+          "CARDIOLOGIST",
+          "GYNECOLOGIST"
+        ]
+      },
+      "DoctorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "specialty": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Specialty"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "specialty"
+        ]
+      },
+      "IntakeStatus": {
+        "type": "string",
+        "enum": [
+          "NOT_STARTED",
+          "IN_PROGRESS",
+          "SUBMITTED",
+          "CONFIRMED"
+        ],
+        "description": "null — анкеты нет"
+      },
+      "AppointmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientDto"
+          },
+          "doctor": {
+            "$ref": "#/components/schemas/DoctorDto"
+          },
+          "intakeStatus": {
+            "nullable": true,
+            "description": "null — анкеты нет",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntakeStatus"
+              }
+            ]
+          },
+          "linkSent": {
+            "type": "boolean",
+            "description": "Ссылка на анкету отправлена пациенту"
+          }
+        },
+        "required": [
+          "id",
+          "startsAt",
+          "patient",
+          "doctor",
+          "intakeStatus",
+          "linkSent"
+        ]
+      },
+      "NewPatientDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+70000000001"
+          },
+          "locale": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Locale"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fullName",
+          "birthDate",
+          "phone",
+          "locale"
+        ]
+      },
+      "CreateAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "doctorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Пациент из списка"
+          },
+          "patient": {
+            "description": "Новый пациент",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NewPatientDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "doctorId",
+          "startsAt"
+        ]
+      },
+      "InvitationDto": {
+        "type": "object",
+        "properties": {
+          "bindToken": {
+            "type": "string",
+            "description": "Одноразовый токен привязки"
+          },
+          "botUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Ссылка на бота для QR"
+          }
+        },
+        "required": [
+          "bindToken",
+          "botUrl"
+        ]
+      },
+      "DemoMessageDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "sentAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "sentAt"
+        ]
+      },
+      "AlertState": {
+        "type": "string",
+        "enum": [
+          "REPORTED",
+          "DENIED",
+          "NOT_STATED"
+        ]
+      },
+      "QuestionTag": {
+        "type": "string",
+        "enum": [
+          "COMPLAINT",
+          "HISTORY",
+          "ALLERGY",
+          "MEDICATION",
+          "OTHER"
+        ]
+      },
+      "SummaryItemDto": {
+        "type": "object",
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionTag"
+              }
+            ]
+          },
+          "textRu": {
+            "type": "string"
+          },
+          "textKk": {
+            "type": "string"
+          },
+          "valueRu": {
+            "type": "string",
+            "nullable": true,
+            "description": "null — не указано"
+          },
+          "valueKk": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "questionId",
+          "tag",
+          "textRu",
+          "textKk",
+          "valueRu",
+          "valueKk"
+        ]
+      },
+      "SummaryDto": {
+        "type": "object",
+        "properties": {
+          "allergy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertState"
+              }
+            ]
+          },
+          "medication": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertState"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummaryItemDto"
+            }
+          }
+        },
+        "required": [
+          "allergy",
+          "medication",
+          "items"
+        ]
+      },
+      "AppointmentCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientDto"
+          },
+          "intakeStatus": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntakeStatus"
+              }
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Когда данные записаны в ЭМК"
+          },
+          "summary": {
+            "nullable": true,
+            "description": "null — анкета не отправлена",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SummaryDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "startsAt",
+          "patient",
+          "intakeStatus",
+          "submittedAt",
+          "confirmedAt",
+          "summary"
         ]
       }
     }

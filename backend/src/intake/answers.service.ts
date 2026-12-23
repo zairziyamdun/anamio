@@ -1,13 +1,14 @@
+import type { Answers, AnswerValue } from '@anamio/shared';
 import { Injectable } from '@nestjs/common';
 import { type AuditActor, AuditService } from '../audit/audit.service';
 import { CryptoService } from '../crypto/crypto.service';
+import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-
-export type AnswerValue = string | number | string[];
 
 export interface AnswerInput {
   questionId: string;
-  value: AnswerValue;
+  /** null — ответ стёрт */
+  value: AnswerValue | null;
 }
 
 const contextOf = (intakeId: string, questionId: string) => `answer:${intakeId}:${questionId}`;
@@ -21,18 +22,40 @@ export class AnswersService {
     private readonly audit: AuditService,
   ) {}
 
-  async save(intakeId: string, answers: AnswerInput[], actor: AuditActor): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      for (const { questionId, value } of answers) {
-        const encrypted = this.crypto.encrypt(value, contextOf(intakeId, questionId));
-        await tx.answer.upsert({
-          where: { intakeId_questionId: { intakeId, questionId } },
-          create: { intakeId, questionId, ...encrypted },
-          update: encrypted,
-        });
+  /** Сохраняет переданные ответы, остальные не трогает. */
+  async save(
+    intakeId: string,
+    answers: AnswerInput[],
+    actor: AuditActor,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    if (!tx) return this.prisma.$transaction((own) => this.save(intakeId, answers, actor, own));
+
+    for (const { questionId, value } of answers) {
+      if (value === null) {
+        await tx.answer.deleteMany({ where: { intakeId, questionId } });
+        continue;
       }
-      await this.audit.record('intake.answers_saved', actor, { type: 'Intake', id: intakeId }, tx);
-    });
+      const encrypted = this.crypto.encrypt(value, contextOf(intakeId, questionId));
+      await tx.answer.upsert({
+        where: { intakeId_questionId: { intakeId, questionId } },
+        create: { intakeId, questionId, ...encrypted },
+        update: encrypted,
+      });
+    }
+    await this.audit.record('intake.answers_saved', actor, { type: 'Intake', id: intakeId }, tx);
+  }
+
+  /** Оставляет в анкете только переданные ответы. */
+  async replace(
+    intakeId: string,
+    answers: Answers,
+    actor: AuditActor,
+    tx: Prisma.TransactionClient,
+  ): Promise<void> {
+    await tx.answer.deleteMany({ where: { intakeId, questionId: { notIn: [...answers.keys()] } } });
+    const inputs = [...answers].map(([questionId, value]) => ({ questionId, value }));
+    await this.save(intakeId, inputs, actor, tx);
   }
 
   async read(intakeId: string, actor: AuditActor): Promise<Map<string, AnswerValue>> {

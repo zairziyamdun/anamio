@@ -6,8 +6,20 @@ export type AuditAction =
   | 'auth.login'
   | 'auth.login_failed'
   | 'auth.logout'
+  | 'appointment.list_viewed'
+  | 'appointment.created'
+  | 'patient.list_viewed'
+  | 'intake.invited'
+  | 'intake.telegram_bound'
+  | 'intake.link_sent'
+  | 'intake.code_sent'
+  | 'intake.code_failed'
+  | 'intake.login'
+  | 'intake.consent_given'
   | 'intake.answers_viewed'
-  | 'intake.answers_saved';
+  | 'intake.answers_saved'
+  | 'intake.submitted'
+  | 'emr.confirmed';
 
 export interface AuditActor {
   type: AuditActorType;
@@ -16,7 +28,7 @@ export interface AuditActor {
 }
 
 export interface AuditEntity {
-  type: 'User' | 'Intake';
+  type: 'User' | 'Appointment' | 'Intake';
   id: string;
 }
 
