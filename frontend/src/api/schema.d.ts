@@ -72,6 +72,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/intake/access/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Прислать код в привязанный чат */
+        post: operations["requestAccessCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/intake/access/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Войти в анкету по коду */
+        post: operations["verifyAccessCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/intake/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Вопросы и сохранённые ответы */
+        get: operations["getIntake"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/intake/{id}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Согласие на обработку данных */
+        post: operations["giveConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/intake/{id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Автосохранение изменённых ответов */
+        put: operations["saveAnswers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/intake/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Отправить анкету врачу */
+        post: operations["submitIntake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Приёмы за день */
+        get: operations["listAppointments"];
+        put?: never;
+        /** Записать пациента на приём */
+        post: operations["createAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Новый QR для привязки Telegram; прежние QR и ссылка перестают действовать */
+        post: operations["inviteToIntake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Врачи */
+        get: operations["listDoctors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Пациенты */
+        get: operations["listPatients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demo/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Сообщения пациентам */
+        get: operations["listDemoMessages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demo/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Запустить бота вместо пациента */
+        post: operations["startDemoBot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Мои приёмы за день */
+        get: operations["listMyAppointments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/appointments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Карта приёма со сводкой */
+        get: operations["getAppointmentCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctor/appointments/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Подтвердить и записать в ЭМК */
+        post: operations["confirmIntake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -93,6 +349,190 @@ export interface components {
         HealthDto: {
             /** @enum {string} */
             status: "ok";
+        };
+        LinkDto: {
+            /** @description Токен из ссылки на анкету */
+            token: string;
+        };
+        VerifyCodeDto: {
+            /** @description Токен из ссылки на анкету */
+            token: string;
+            /** @example 123456 */
+            code: string;
+        };
+        IntakeSessionDto: {
+            /** Format: uuid */
+            intakeId: string;
+        };
+        /** @enum {string} */
+        Locale: "ru" | "kk";
+        /** @enum {string} */
+        QuestionType: "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "SCALE" | "TEXT" | "DATE";
+        QuestionOptionDto: {
+            value: string;
+            ru: string;
+            kk: string;
+            /** @description Не сочетается с другими вариантами */
+            negative?: boolean;
+        };
+        QuestionConditionDto: {
+            /** Format: uuid */
+            sourceQuestionId: string;
+            /** @enum {string} */
+            operator: "EQUALS" | "NOT_EQUALS" | "INCLUDES" | "GREATER_THAN" | "LESS_THAN";
+            value: string | number;
+        };
+        QuestionDto: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["QuestionType"];
+            required: boolean;
+            textRu: string;
+            textKk: string;
+            options: components["schemas"]["QuestionOptionDto"][];
+            scaleMin: number | null;
+            scaleMax: number | null;
+            conditions: components["schemas"]["QuestionConditionDto"][];
+        };
+        AnswerDto: {
+            /** Format: uuid */
+            questionId: string;
+            /** @description null — ответ стёрт */
+            value: (string | number | string[]) | null;
+        };
+        IntakeFormDto: {
+            /** Format: uuid */
+            id: string;
+            titleRu: string;
+            titleKk: string;
+            doctorName: string;
+            /** Format: date-time */
+            startsAt: string;
+            locale: components["schemas"]["Locale"];
+            /** Format: date-time */
+            consentAt: string | null;
+            questions: components["schemas"]["QuestionDto"][];
+            answers: components["schemas"]["AnswerDto"][];
+        };
+        ConsentDto: {
+            locale: components["schemas"]["Locale"];
+        };
+        SaveAnswersDto: {
+            locale: components["schemas"]["Locale"];
+            answers: components["schemas"]["AnswerDto"][];
+        };
+        SubmitDto: {
+            locale: components["schemas"]["Locale"];
+            answers: components["schemas"]["AnswerDto"][];
+            /**
+             * Format: uuid
+             * @description Ключ попытки: повтор с ним не создаёт дубль
+             */
+            submissionKey: string;
+        };
+        SubmittedDto: {
+            /** Format: date-time */
+            submittedAt: string;
+        };
+        PatientDto: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            /** Format: date */
+            birthDate: string;
+        };
+        /** @enum {string} */
+        Specialty: "THERAPIST" | "PEDIATRICIAN" | "DENTIST" | "CARDIOLOGIST" | "GYNECOLOGIST";
+        DoctorDto: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            specialty: components["schemas"]["Specialty"] | null;
+        };
+        /**
+         * @description null — анкеты нет
+         * @enum {string}
+         */
+        IntakeStatus: "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "CONFIRMED";
+        AppointmentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            patient: components["schemas"]["PatientDto"];
+            doctor: components["schemas"]["DoctorDto"];
+            /** @description null — анкеты нет */
+            intakeStatus: components["schemas"]["IntakeStatus"] | null;
+            /** @description Ссылка на анкету отправлена пациенту */
+            linkSent: boolean;
+        };
+        NewPatientDto: {
+            fullName: string;
+            /** Format: date */
+            birthDate: string;
+            /** @example +70000000001 */
+            phone: string;
+            locale: components["schemas"]["Locale"];
+        };
+        CreateAppointmentDto: {
+            /** Format: uuid */
+            doctorId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /**
+             * Format: uuid
+             * @description Пациент из списка
+             */
+            patientId?: string;
+            /** @description Новый пациент */
+            patient?: components["schemas"]["NewPatientDto"];
+        };
+        InvitationDto: {
+            /** @description Одноразовый токен привязки */
+            bindToken: string;
+            /** @description Ссылка на бота для QR */
+            botUrl: string | null;
+        };
+        DemoMessageDto: {
+            text: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        /** @enum {string} */
+        AlertState: "REPORTED" | "DENIED" | "NOT_STATED";
+        /** @enum {string} */
+        QuestionTag: "COMPLAINT" | "HISTORY" | "ALLERGY" | "MEDICATION" | "OTHER";
+        SummaryItemDto: {
+            /** Format: uuid */
+            questionId: string;
+            tag: components["schemas"]["QuestionTag"];
+            textRu: string;
+            textKk: string;
+            /** @description null — не указано */
+            valueRu: string | null;
+            valueKk: string | null;
+        };
+        SummaryDto: {
+            allergy: components["schemas"]["AlertState"];
+            medication: components["schemas"]["AlertState"];
+            items: components["schemas"]["SummaryItemDto"][];
+        };
+        AppointmentCardDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            patient: components["schemas"]["PatientDto"];
+            intakeStatus: components["schemas"]["IntakeStatus"] | null;
+            /** Format: date-time */
+            submittedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Когда данные записаны в ЭМК
+             */
+            confirmedAt: string | null;
+            /** @description null — анкета не отправлена */
+            summary: components["schemas"]["SummaryDto"] | null;
         };
     };
     responses: never;
@@ -210,6 +650,505 @@ export interface operations {
             };
             /** @description База данных недоступна */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    requestAccessCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ссылка не действует, анкета отправлена или приём начался */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Код недавно отправлен */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    verifyAccessCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Сессия — в httpOnly cookie */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeSessionDto"];
+                };
+            };
+            /** @description Неверный или просроченный код */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ссылка не действует, анкета отправлена или приём начался */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Слишком много попыток */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getIntake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeFormDto"];
+                };
+            };
+            /** @description Нужен вход по коду */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ссылка не действует, анкета отправлена или приём начался */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    giveConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нужен вход по коду */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ссылка не действует, анкета отправлена или приём начался */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saveAnswers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAnswersDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нужен вход по коду */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет согласия на обработку данных */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ссылка не действует, анкета отправлена или приём начался */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitIntake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmittedDto"];
+                };
+            };
+            /** @description Нужен вход по коду */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Нет согласия или анкета отправлена другой попыткой */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ссылка не действует, анкета отправлена или приём начался */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listAppointments: {
+        parameters: {
+            query: {
+                /** @description День по времени клиники */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"][];
+                };
+            };
+        };
+    };
+    createAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppointmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+            /** @description Нет опубликованной анкеты для специальности */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inviteToIntake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationDto"];
+                };
+            };
+            /** @description Анкета отправлена или приём начался */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listDoctors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorDto"][];
+                };
+            };
+        };
+    };
+    listPatients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDto"][];
+                };
+            };
+        };
+    };
+    listDemoMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoMessageDto"][];
+                };
+            };
+            /** @description Демо-режим выключен */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startDemoBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Демо-режим выключен */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyAppointments: {
+        parameters: {
+            query: {
+                /** @description День по времени клиники */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"][];
+                };
+            };
+        };
+    };
+    getAppointmentCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentCardDto"];
+                };
+            };
+            /** @description Приёма нет или он у другого врача */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirmIntake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentCardDto"];
+                };
+            };
+            /** @description Приёма нет или он у другого врача */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Анкета ещё не отправлена */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

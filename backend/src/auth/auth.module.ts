@@ -23,5 +23,6 @@ import { AuthService, SESSION_TTL_SECONDS } from './auth.service';
   ],
   controllers: [AuthController],
   providers: [AuthService, { provide: APP_GUARD, useClass: AuthGuard }],
+  exports: [JwtModule],
 })
 export class AuthModule {}

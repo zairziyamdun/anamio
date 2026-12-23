@@ -1,7 +1,9 @@
 import 'dotenv/config';
+import { clinicDate, clinicMoment } from '@anamio/shared';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hashPassword } from './auth/password';
 import { PrismaClient, type Prisma, type Specialty } from './generated/prisma/client';
+import { publishBaseTemplate } from './seed/base-template';
 
 /** Все люди вымышлены. Повторный запуск обновляет те же записи, а не создаёт новые. */
 const DOCTORS: { email: string; fullName: string; specialty: Specialty }[] = [
@@ -34,13 +36,10 @@ const PATIENTS: Omit<Prisma.PatientCreateInput, 'id'>[] = [
 const demoId = (group: number, index: number) =>
   `00000000-0000-4000-8000-${String(group).padStart(4, '0')}${String(index + 1).padStart(8, '0')}`;
 
-/** Время сегодня или через `day` дней по Казахстану (UTC+5). */
-function kzTime(day: number, hour: number): Date {
-  const offset = 5 * 60 * 60 * 1000;
-  const local = new Date(Date.now() + offset);
-  local.setUTCDate(local.getUTCDate() + day);
-  local.setUTCHours(hour, 0, 0, 0);
-  return new Date(local.getTime() - offset);
+/** Время клиники через `day` дней. */
+function clinicTime(day: number, hour: number): Date {
+  const date = clinicDate(new Date(Date.now() + day * 24 * 60 * 60 * 1000));
+  return clinicMoment(date, `${String(hour).padStart(2, '0')}:00`);
 }
 
 async function seed(prisma: PrismaClient, password: string): Promise<void> {
@@ -64,18 +63,28 @@ async function seed(prisma: PrismaClient, password: string): Promise<void> {
       create: data,
       update: data,
     });
+    const templateVersionId = await publishBaseTemplate(
+      prisma,
+      doctor.specialty,
+      demoId(3, doctorIndex),
+    );
     // У каждого врача по приёму сегодня и завтра
     for (const day of [0, 1]) {
       const id = demoId(2, doctorIndex * 2 + day);
       const appointment = {
         doctorId,
         patientId: demoId(1, (doctorIndex + day) % PATIENTS.length),
-        startsAt: kzTime(day, 9 + doctorIndex),
+        startsAt: clinicTime(day, 9 + doctorIndex),
       };
       await prisma.appointment.upsert({
         where: { id },
         create: { id, ...appointment },
         update: appointment,
+      });
+      await prisma.intake.upsert({
+        where: { appointmentId: id },
+        create: { appointmentId: id, templateVersionId },
+        update: {},
       });
     }
   }

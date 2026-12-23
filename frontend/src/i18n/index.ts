@@ -11,18 +11,30 @@ const resources: Record<Locale, { translation: Messages }> = {
   kk: { translation: kk },
 };
 
-const saved = localStorage.getItem(STORAGE_KEY);
+/** Выбор человека важнее языка из ссылки (`?lang=kk`). */
+function initialLocale(): Locale {
+  const candidates = [
+    localStorage.getItem(STORAGE_KEY),
+    new URLSearchParams(window.location.search).get('lang'),
+  ];
+  return candidates.find(isLocale) ?? DEFAULT_LOCALE;
+}
 
 i18n.on('languageChanged', (locale) => {
   document.documentElement.lang = locale;
-  localStorage.setItem(STORAGE_KEY, locale);
 });
 
 void i18n.use(initReactI18next).init({
   resources,
-  lng: isLocale(saved) ? saved : DEFAULT_LOCALE,
+  lng: initialLocale(),
   fallbackLng: DEFAULT_LOCALE,
   interpolation: { escapeValue: false },
 });
+
+/** Меняет язык и запоминает выбор. Язык из ссылки не запоминаем: человек его не выбирал. */
+export async function chooseLocale(locale: Locale): Promise<void> {
+  localStorage.setItem(STORAGE_KEY, locale);
+  await i18n.changeLanguage(locale);
+}
 
 export default i18n;
