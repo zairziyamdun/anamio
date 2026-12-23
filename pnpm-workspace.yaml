@@ -1,0 +1,12 @@
+packages:
+  - backend
+  - frontend
+  - packages/*
+
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
+
+# Телеметрия, для работы не нужна
+ignoredBuiltDependencies:
+  - '@scarf/scarf'

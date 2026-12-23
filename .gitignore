@@ -1,5 +1,12 @@
 node_modules/
 dist/
-.env
-*.log
 coverage/
+*.log
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+
+# Клиент Prisma создаётся при pnpm install
+backend/src/generated/

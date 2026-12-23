@@ -5,7 +5,13 @@ services:
       POSTGRES_USER: anamio
       POSTGRES_PASSWORD: anamio
       POSTGRES_DB: anamio
-    ports: ["5432:5432"]
+    # Только с этого компьютера: пароль локальный и простой
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "anamio"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 volumes:
   db:

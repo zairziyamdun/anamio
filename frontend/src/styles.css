@@ -1,0 +1,41 @@
+:root {
+  --bg: #f5f8f8;
+  --text: #16302f;
+  --accent: #0f6b66;
+
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.locales {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  font: inherit;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+
+button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--accent);
+}

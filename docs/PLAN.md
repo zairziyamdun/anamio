@@ -13,11 +13,11 @@ API МИС DCH дают только после договора, поэтому
 подтверждение врача → запись в mock-ЭМК.
 
 ### 1. Каркас
-- [ ] pnpm workspace: `backend`, `frontend`, `packages/shared`
-- [ ] NestJS + Prisma + PostgreSQL, Swagger, `.env.example`
-- [ ] React + Vite PWA, i18n RU/KZ, типы из OpenAPI
+- [x] pnpm workspace: `backend`, `frontend`, `packages/shared`
+- [x] NestJS + Prisma + PostgreSQL, Swagger, `.env.example`
+- [x] React + Vite PWA, i18n RU/KZ, типы из OpenAPI
 - [ ] `lint`, `typecheck`, `test` из корня; CI в GitHub Actions
-- [ ] Порт PostgreSQL открыт только на `127.0.0.1`
+- [x] Порт PostgreSQL открыт только на `127.0.0.1`
 
 ### 2. Данные и доступ
 - [ ] Модели: User, Patient, Appointment, Template, TemplateVersion, Question, Condition, Intake, Answer, EmrRecord, AuditLog
