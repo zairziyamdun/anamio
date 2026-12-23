@@ -83,11 +83,8 @@ export class AppointmentsService {
       });
       if (!doctor?.specialty) throw new BadRequestException('Врач не найден');
       const version = await tx.templateVersion.findFirst({
-        where: {
-          status: 'PUBLISHED',
-          template: { specialty: doctor.specialty, archivedAt: null },
-        },
-        orderBy: { publishedAt: 'desc' },
+        where: { status: 'PUBLISHED', template: { specialty: doctor.specialty } },
+        orderBy: { number: 'desc' },
       });
       if (!version) throw new ConflictException('Нет опубликованной анкеты для этой специальности');
 

@@ -1,6 +1,5 @@
-import { type Answers, type AnswerValue, visibleQuestions } from '@anamio/shared';
+import { type Answers, type AnswerValue, type TemplateQuestion, visibleQuestions } from '@anamio/shared';
 import type { QuestionTag } from '../generated/prisma/client';
-import type { TemplateQuestion } from '../intake/form';
 
 export interface SummaryItem {
   questionId: string;

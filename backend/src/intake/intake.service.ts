@@ -1,4 +1,10 @@
-import { isValidAnswer, type Locale, missingRequired, visibleQuestions } from '@anamio/shared';
+import {
+  isValidAnswer,
+  type Locale,
+  missingRequired,
+  type TemplateQuestion,
+  visibleQuestions,
+} from '@anamio/shared';
 import {
   BadRequestException,
   ConflictException,
@@ -8,8 +14,8 @@ import {
 import { type AuditActor, AuditService } from '../audit/audit.service';
 import type { Intake, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { QUESTIONS_INCLUDE, toFormQuestion } from '../templates/form';
 import { type AnswerInput, AnswersService } from './answers.service';
-import { QUESTIONS_INCLUDE, type TemplateQuestion, toFormQuestion } from './form';
 import { openIntake } from './invitations.service';
 
 @Injectable()

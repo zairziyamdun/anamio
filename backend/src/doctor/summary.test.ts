@@ -1,6 +1,5 @@
-import type { AnswerValue } from '@anamio/shared';
+import type { AnswerValue, TemplateQuestion } from '@anamio/shared';
 import { describe, expect, it } from 'vitest';
-import type { TemplateQuestion } from '../intake/form';
 import { buildSummary } from './summary';
 
 const base = { required: false, scaleMin: null, scaleMax: null, conditions: [], options: [] };

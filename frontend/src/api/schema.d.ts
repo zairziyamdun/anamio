@@ -328,6 +328,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Шаблоны всех специальностей */
+        get: operations["listTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/{specialty}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Начать новую версию */
+        post: operations["createTemplateDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/versions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Версия с вопросами */
+        get: operations["getTemplateVersion"];
+        /** Сохранить черновик целиком */
+        put: operations["saveTemplateDraft"];
+        post?: never;
+        /** Удалить черновик */
+        delete: operations["deleteTemplateDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/templates/versions/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Опубликовать черновик */
+        post: operations["publishTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -372,14 +442,15 @@ export interface components {
             value: string;
             ru: string;
             kk: string;
-            /** @description Не сочетается с другими вариантами */
+            /** @description «Нет»: не сочетается с другими вариантами */
             negative?: boolean;
         };
+        /** @enum {string} */
+        ConditionOperator: "EQUALS" | "NOT_EQUALS" | "INCLUDES" | "GREATER_THAN" | "LESS_THAN";
         QuestionConditionDto: {
             /** Format: uuid */
             sourceQuestionId: string;
-            /** @enum {string} */
-            operator: "EQUALS" | "NOT_EQUALS" | "INCLUDES" | "GREATER_THAN" | "LESS_THAN";
+            operator: components["schemas"]["ConditionOperator"];
             value: string | number;
         };
         QuestionDto: {
@@ -533,6 +604,72 @@ export interface components {
             confirmedAt: string | null;
             /** @description null — анкета не отправлена */
             summary: components["schemas"]["SummaryDto"] | null;
+        };
+        VersionInfoDto: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            titleRu: string;
+            titleKk: string;
+            questionCount: number;
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TemplateDto: {
+            specialty: components["schemas"]["Specialty"];
+            /** @description Её получают пациенты */
+            published: components["schemas"]["VersionInfoDto"] | null;
+            draft: components["schemas"]["VersionInfoDto"] | null;
+        };
+        CreateDraftDto: {
+            /** @description true — пустой черновик, false — копия опубликованной версии */
+            empty: boolean;
+        };
+        /** @enum {string} */
+        TemplateVersionStatus: "DRAFT" | "PUBLISHED";
+        TemplateQuestionDto: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["QuestionType"];
+            required: boolean;
+            textRu: string;
+            textKk: string;
+            options: components["schemas"]["QuestionOptionDto"][];
+            scaleMin: number | null;
+            scaleMax: number | null;
+            conditions: components["schemas"]["QuestionConditionDto"][];
+            tag: components["schemas"]["QuestionTag"];
+        };
+        TemplateVersionDto: {
+            /** Format: uuid */
+            id: string;
+            specialty: components["schemas"]["Specialty"];
+            number: number;
+            status: components["schemas"]["TemplateVersionStatus"];
+            titleRu: string;
+            titleKk: string;
+            /** Format: date-time */
+            updatedAt: string;
+            questions: components["schemas"]["TemplateQuestionDto"][];
+        };
+        SaveDraftDto: {
+            /**
+             * Format: date-time
+             * @description updatedAt версии, которую видел редактор: чужие правки не затираем
+             */
+            updatedAt: string;
+            titleRu: string;
+            titleKk: string;
+            questions: components["schemas"]["TemplateQuestionDto"][];
+        };
+        DraftRevisionDto: {
+            /**
+             * Format: date-time
+             * @description updatedAt версии, которую видел редактор: чужие правки не затираем
+             */
+            updatedAt: string;
         };
     };
     responses: never;
@@ -1149,6 +1286,168 @@ export interface operations {
             };
             /** @description Анкета ещё не отправлена */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDto"][];
+                };
+            };
+        };
+    };
+    createTemplateDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                specialty: components["schemas"]["Specialty"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDraftDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateVersionDto"];
+                };
+            };
+            /** @description Черновик уже есть */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getTemplateVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateVersionDto"];
+                };
+            };
+        };
+    };
+    saveTemplateDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDraftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateVersionDto"];
+                };
+            };
+            /** @description Версия опубликована или её изменил другой сотрудник */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteTemplateDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publishTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftRevisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateVersionDto"];
+                };
+            };
+            /** @description Версия опубликована или её изменил другой сотрудник */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Анкета не готова: список проблем */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

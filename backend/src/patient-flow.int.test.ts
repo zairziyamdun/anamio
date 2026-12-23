@@ -12,7 +12,7 @@ import type { AppointmentCardDto } from './doctor/doctor.dto';
 import type { AnswerDto, IntakeFormDto } from './intake/intake.dto';
 import { DemoInbox } from './notifications/demo-inbox';
 import { PrismaService } from './prisma/prisma.service';
-import { publishBaseTemplate } from './seed/base-template';
+import { publishSeedTemplate } from './seed/publish-template';
 
 const PASSWORD = 'test-password-123';
 const MINUTE = 60 * 1000;
@@ -60,7 +60,7 @@ describe('путь пациента', () => {
     prisma = app.get(PrismaService);
     inbox = app.get(DemoInbox, { strict: false });
 
-    await publishBaseTemplate(prisma, 'THERAPIST', randomUUID());
+    await publishSeedTemplate(prisma, 'THERAPIST', randomUUID());
     const hash = await hashPassword(PASSWORD);
     admin = (await staff('ADMIN', hash)).agent;
     ({ agent: doctor, id: doctorId } = await staff('DOCTOR', hash));
@@ -234,6 +234,18 @@ describe('путь пациента', () => {
     await submit(answers.map((a) => (a.value === 'yes' ? { ...a, value: 'no' } : a))).expect(200);
     const saved = await prisma.answer.findMany({ where: { intakeId } });
     expect(saved.map((answer) => answer.questionId)).not.toContain(id('На что'));
+  });
+
+  it('принимает длинные ответы на все текстовые вопросы', async () => {
+    const { agent, url, answers } = await start();
+    const form = (await agent.get(url).expect(200)).body as IntakeFormDto;
+    const long = form.questions
+      .filter((question) => question.type === 'TEXT')
+      .map((question) => ({ questionId: question.id, value: 'ы'.repeat(2000) }));
+    const others = answers.filter((a) => !long.some((b) => b.questionId === a.questionId));
+    // Запас до 100 КБ — прежнего предела сервера — выбираем пробелами вокруг JSON
+    const body = JSON.stringify(submission([...others, ...long])) + ' '.repeat(100 * 1024);
+    await agent.post(`${url}/submit`).type('json').send(body).expect(200);
   });
 
   it('не принимает ответы без согласия', async () => {

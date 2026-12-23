@@ -129,15 +129,13 @@ model Appointment {
   @@index([patientId])
 }
 
+/// Один шаблон на специальность: пациент получает его последнюю опубликованную версию
 model Template {
-  id         String    @id @default(uuid()) @db.Uuid
-  specialty  Specialty
-  archivedAt DateTime? @db.Timestamptz(3)
-  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  id        String    @id @default(uuid()) @db.Uuid
+  specialty Specialty @unique
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
 
   versions TemplateVersion[]
-
-  @@index([specialty])
 }
 
 /// Опубликованная версия неизменяема; правка — новая версия.

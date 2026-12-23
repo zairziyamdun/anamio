@@ -181,6 +181,7 @@ a {
 /* Поля */
 .field {
   display: grid;
+  align-content: start;
   gap: 0.25rem;
   font-weight: 600;
 }
@@ -406,11 +407,13 @@ progress {
 
 .topbar nav {
   display: flex;
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 
 .topbar nav a {
+  white-space: nowrap;
   padding: 0.5rem 0.75rem;
   border-bottom: 2px solid transparent;
   border-radius: 0.5rem 0.5rem 0 0;
@@ -488,4 +491,86 @@ a.list-row:hover {
   border-color: var(--success);
   color: var(--success-foreground);
   background: var(--success-surface);
+}
+
+/* Конструктор анкет */
+a.button {
+  display: inline-grid;
+  box-sizing: border-box;
+  place-items: center;
+  text-decoration: none;
+}
+
+.builder-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.builder-header h1 {
+  flex: 1 1 16rem;
+}
+
+.question-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  color: var(--foreground);
+  background: transparent;
+  cursor: pointer;
+}
+
+.rows {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+}
+
+.rows legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.option-row,
+.condition-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.confirm {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.problems {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
 }
