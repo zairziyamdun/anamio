@@ -15,8 +15,8 @@ export default defineConfig({
         short_name: 'Anamio',
         lang: 'ru',
         display: 'standalone',
-        background_color: '#f5f8f8',
-        theme_color: '#0f6b66',
+        background_color: '#f5f6f2',
+        theme_color: '#28574b',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       // Ответы API содержат медицинские данные: service worker их не кеширует
