@@ -7,3 +7,260 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  ADMIN
+  DOCTOR
+}
+
+enum Specialty {
+  THERAPIST
+  PEDIATRICIAN
+  DENTIST
+  CARDIOLOGIST
+  GYNECOLOGIST
+}
+
+/// Язык анкеты: русский или казахский
+enum Locale {
+  ru
+  kk
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum TemplateVersionStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  SCALE
+  TEXT
+  DATE
+}
+
+/// Смысл вопроса: по нему строятся сводка и предупреждения врачу
+enum QuestionTag {
+  COMPLAINT
+  HISTORY
+  ALLERGY
+  MEDICATION
+  OTHER
+}
+
+enum ConditionOperator {
+  EQUALS
+  NOT_EQUALS
+  /// Среди выбранных вариантов есть указанный
+  INCLUDES
+  GREATER_THAN
+  LESS_THAN
+}
+
+enum IntakeStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  /// Врач подтвердил, данные записаны в ЭМК
+  CONFIRMED
+}
+
+enum AuditActorType {
+  USER
+  PATIENT
+  SYSTEM
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  /// Хранится в нижнем регистре
+  email        String     @unique
+  passwordHash String
+  fullName     String
+  role         Role
+  /// Только для врачей
+  specialty    Specialty?
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+
+  appointments Appointment[]
+  emrRecords   EmrRecord[]
+}
+
+model Patient {
+  id        String   @id @default(uuid()) @db.Uuid
+  fullName  String
+  birthDate DateTime @db.Date
+  phone     String
+  locale    Locale   @default(ru)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  appointments Appointment[]
+  emrRecords   EmrRecord[]
+}
+
+model Appointment {
+  id        String            @id @default(uuid()) @db.Uuid
+  patientId String            @db.Uuid
+  doctorId  String            @db.Uuid
+  startsAt  DateTime          @db.Timestamptz(3)
+  status    AppointmentStatus @default(SCHEDULED)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @db.Timestamptz(3)
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor  User    @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  intake  Intake?
+
+  @@index([doctorId, startsAt])
+  @@index([patientId])
+}
+
+model Template {
+  id         String    @id @default(uuid()) @db.Uuid
+  specialty  Specialty
+  archivedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  versions TemplateVersion[]
+
+  @@index([specialty])
+}
+
+/// Опубликованная версия неизменяема; правка — новая версия.
+/// Один черновик на шаблон: частичный уникальный индекс в миграции.
+model TemplateVersion {
+  id          String                @id @default(uuid()) @db.Uuid
+  templateId  String                @db.Uuid
+  number      Int
+  status      TemplateVersionStatus @default(DRAFT)
+  titleRu     String
+  titleKk     String
+  publishedAt DateTime?             @db.Timestamptz(3)
+  createdAt   DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime              @updatedAt @db.Timestamptz(3)
+
+  template  Template   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  questions Question[]
+  intakes   Intake[]
+
+  @@unique([templateId, number])
+}
+
+model Question {
+  id        String       @id @default(uuid()) @db.Uuid
+  versionId String       @db.Uuid
+  position  Int
+  type      QuestionType
+  tag       QuestionTag  @default(OTHER)
+  required  Boolean      @default(false)
+  textRu    String
+  textKk    String
+  /// Варианты выбора: [{ value, ru, kk }]
+  options   Json?
+  scaleMin  Int?
+  scaleMax  Int?
+
+  version    TemplateVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  conditions Condition[]     @relation("dependent")
+  affects    Condition[]     @relation("source")
+  answers    Answer[]
+
+  @@unique([versionId, position])
+}
+
+/// Вопрос показывается, когда выполнены все его условия
+model Condition {
+  id               String            @id @default(uuid()) @db.Uuid
+  questionId       String            @db.Uuid
+  sourceQuestionId String            @db.Uuid
+  operator         ConditionOperator
+  value            Json
+
+  question       Question @relation("dependent", fields: [questionId], references: [id], onDelete: Cascade)
+  sourceQuestion Question @relation("source", fields: [sourceQuestionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@index([sourceQuestionId])
+}
+
+model Intake {
+  id                String       @id @default(uuid()) @db.Uuid
+  appointmentId     String       @unique @db.Uuid
+  templateVersionId String       @db.Uuid
+  status            IntakeStatus @default(NOT_STARTED)
+  locale            Locale       @default(ru)
+  consentAt         DateTime?    @db.Timestamptz(3)
+  /// Ключ попытки отправки: повтор с тем же ключом не создаёт дубль
+  submissionKey     String?      @unique @db.Uuid
+  submittedAt       DateTime?    @db.Timestamptz(3)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
+
+  appointment     Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  templateVersion TemplateVersion @relation(fields: [templateVersionId], references: [id], onDelete: Restrict)
+  answers         Answer[]
+  emrRecord       EmrRecord?
+
+  @@index([templateVersionId])
+}
+
+/// Значение ответа хранится только зашифрованным
+model Answer {
+  id         String   @id @default(uuid()) @db.Uuid
+  intakeId   String   @db.Uuid
+  questionId String   @db.Uuid
+  ciphertext Bytes
+  keyVersion Int
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  intake   Intake   @relation(fields: [intakeId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([intakeId, questionId])
+  @@index([questionId])
+}
+
+/// Запись mock-ЭМК. Появляется только после подтверждения врача
+model EmrRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  intakeId      String   @unique @db.Uuid
+  patientId     String   @db.Uuid
+  confirmedById String   @db.Uuid
+  confirmedAt   DateTime @db.Timestamptz(3)
+  ciphertext    Bytes
+  keyVersion    Int
+
+  intake      Intake  @relation(fields: [intakeId], references: [id], onDelete: Restrict)
+  patient     Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  confirmedBy User    @relation(fields: [confirmedById], references: [id], onDelete: Restrict)
+
+  @@index([patientId])
+  @@index([confirmedById])
+}
+
+/// Только добавление: изменение и удаление запрещает триггер в миграции.
+/// Ответы, коды, токены и пароли сюда не пишутся.
+model AuditLog {
+  id         String         @id @default(uuid()) @db.Uuid
+  actorType  AuditActorType
+  actorId    String?        @db.Uuid
+  action     String
+  entityType String?
+  entityId   String?        @db.Uuid
+  ip         String?
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+}

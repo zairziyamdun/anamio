@@ -16,13 +16,13 @@ API МИС DCH дают только после договора, поэтому
 - [x] pnpm workspace: `backend`, `frontend`, `packages/shared`
 - [x] NestJS + Prisma + PostgreSQL, Swagger, `.env.example`
 - [x] React + Vite PWA, i18n RU/KZ, типы из OpenAPI
-- [ ] `lint`, `typecheck`, `test` из корня; CI в GitHub Actions
+- [x] `lint`, `typecheck`, `test` из корня; CI в GitHub Actions
 - [x] Порт PostgreSQL открыт только на `127.0.0.1`
 
 ### 2. Данные и доступ
-- [ ] Модели: User, Patient, Appointment, Template, TemplateVersion, Question, Condition, Intake, Answer, EmrRecord, AuditLog
-- [ ] Роли admin/doctor, JWT
-- [ ] Шифрование ответов и журнал аудита — сразу, вместе с моделями
+- [x] Модели: User, Patient, Appointment, Template, TemplateVersion, Question, Condition, Intake, Answer, EmrRecord, AuditLog
+- [x] Роли admin/doctor, JWT
+- [x] Шифрование ответов и журнал аудита — сразу, вместе с моделями
 
 ### 3. Сквозной сценарий
 - [ ] Создание записи на приём, привязка Telegram, отправка ссылки

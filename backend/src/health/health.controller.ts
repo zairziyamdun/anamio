@@ -5,6 +5,7 @@ import {
   ApiProperty,
   ApiServiceUnavailableResponse,
 } from '@nestjs/swagger';
+import { Public } from '../auth/auth.decorators';
 import { PrismaService } from '../prisma/prisma.service';
 
 export class HealthDto {
@@ -19,6 +20,7 @@ export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get()
+  @Public()
   @ApiOperation({ operationId: 'getHealth', summary: 'Готовность сервера и базы данных' })
   @ApiOkResponse({ type: HealthDto })
   @ApiServiceUnavailableResponse({ description: 'База данных недоступна' })

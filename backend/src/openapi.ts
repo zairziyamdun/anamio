@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -5,6 +6,8 @@ import { resolve } from 'node:path';
 async function exportOpenApi(): Promise<void> {
   // База не используется, но окружение проверяется при загрузке AppModule
   process.env.DATABASE_URL ??= 'postgresql://openapi-export';
+  process.env.JWT_SECRET ??= randomBytes(32).toString('hex');
+  process.env.ENCRYPTION_KEYS ??= `1:${randomBytes(32).toString('base64')}`;
 
   const { NestFactory } = await import('@nestjs/core');
   const { AppModule } = await import('./app.module.js');

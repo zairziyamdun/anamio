@@ -2,7 +2,9 @@
   "name": "anamio",
   "private": true,
   "packageManager": "pnpm@10.34.5",
-  "engines": { "node": ">=22.22.2" },
+  "engines": {
+    "node": ">=22.22.2"
+  },
   "scripts": {
     "dev": "pnpm build:shared && pnpm --parallel -r dev",
     "build": "pnpm -r build",
@@ -10,7 +12,10 @@
     "lint": "pnpm build:shared && eslint .",
     "typecheck": "pnpm build:shared && pnpm -r --no-sort typecheck",
     "test": "pnpm build:shared && pnpm -r --no-sort test",
-    "api:generate": "pnpm build:shared && pnpm --filter @anamio/backend openapi && pnpm --filter @anamio/frontend api:types"
+    "api:generate": "pnpm build:shared && pnpm --filter @anamio/backend openapi && pnpm --filter @anamio/frontend api:types",
+    "env:init": "pnpm --filter @anamio/backend env:init",
+    "db:migrate": "pnpm --filter @anamio/backend db:migrate",
+    "db:seed": "pnpm build:shared && pnpm --filter @anamio/backend db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

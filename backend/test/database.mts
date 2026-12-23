@@ -1,0 +1,3 @@
+/** Отдельная база: тесты пишут данные и не должны попасть в рабочую. */
+export const TEST_DATABASE_URL =
+  process.env.TEST_DATABASE_URL ?? 'postgresql://anamio:anamio@127.0.0.1:5432/anamio_test';

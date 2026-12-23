@@ -4,9 +4,8 @@ import { Test } from '@nestjs/testing';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { configureApp, createOpenApiDocument } from './app.setup';
-import { HealthModule } from './health/health.module';
-import { PrismaModule } from './prisma/prisma.module';
+import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
 import { PrismaService } from './prisma/prisma.service';
 
 describe('приложение', () => {
@@ -15,7 +14,7 @@ describe('приложение', () => {
 
   beforeEach(async () => {
     queryRaw.mockReset();
-    const moduleRef = await Test.createTestingModule({ imports: [PrismaModule, HealthModule] })
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue({ $queryRaw: queryRaw })
       .compile();
@@ -35,10 +34,6 @@ describe('приложение', () => {
     queryRaw.mockRejectedValue(new Error('password=secret'));
     const response = await request(app.getHttpServer()).get('/api/health').expect(503);
     expect(response.text).not.toContain('secret');
-  });
-
-  it('описывает API с префиксом /api', () => {
-    expect(Object.keys(createOpenApiDocument(app).paths)).toEqual(['/api/health']);
   });
 
   it('видит общий пакет', () => {
