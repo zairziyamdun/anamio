@@ -19,7 +19,11 @@ export type AuditAction =
   | 'intake.answers_viewed'
   | 'intake.answers_saved'
   | 'intake.submitted'
-  | 'emr.confirmed';
+  | 'emr.confirmed'
+  | 'template.draft_created'
+  | 'template.draft_saved'
+  | 'template.draft_deleted'
+  | 'template.published';
 
 export interface AuditActor {
   type: AuditActorType;
@@ -28,7 +32,7 @@ export interface AuditActor {
 }
 
 export interface AuditEntity {
-  type: 'User' | 'Appointment' | 'Intake';
+  type: 'User' | 'Appointment' | 'Intake' | 'TemplateVersion';
   id: string;
 }
 

@@ -3,7 +3,7 @@ import { clinicDate, clinicMoment } from '@anamio/shared';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hashPassword } from './auth/password';
 import { PrismaClient, type Prisma, type Specialty } from './generated/prisma/client';
-import { publishBaseTemplate } from './seed/base-template';
+import { publishSeedTemplate } from './seed/publish-template';
 
 /** Все люди вымышлены. Повторный запуск обновляет те же записи, а не создаёт новые. */
 const DOCTORS: { email: string; fullName: string; specialty: Specialty }[] = [
@@ -63,11 +63,11 @@ async function seed(prisma: PrismaClient, password: string): Promise<void> {
       create: data,
       update: data,
     });
-    const templateVersionId = await publishBaseTemplate(
-      prisma,
-      doctor.specialty,
-      demoId(3, doctorIndex),
-    );
+    await publishSeedTemplate(prisma, doctor.specialty, demoId(4, doctorIndex));
+    const { id: templateVersionId } = await prisma.templateVersion.findFirstOrThrow({
+      where: { status: 'PUBLISHED', template: { specialty: doctor.specialty } },
+      orderBy: { number: 'desc' },
+    });
     // У каждого врача по приёму сегодня и завтра
     for (const day of [0, 1]) {
       const id = demoId(2, doctorIndex * 2 + day);
@@ -85,6 +85,11 @@ async function seed(prisma: PrismaClient, password: string): Promise<void> {
         where: { appointmentId: id },
         create: { appointmentId: id, templateVersionId },
         update: {},
+      });
+      // Нетронутой анкете — свежая версия, начатая остаётся на своей
+      await prisma.intake.updateMany({
+        where: { appointmentId: id, status: 'NOT_STARTED' },
+        data: { templateVersionId },
       });
     }
   }

@@ -724,6 +724,247 @@
           "Doctor"
         ]
       }
+    },
+    "/api/templates": {
+      "get": {
+        "operationId": "listTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Шаблоны всех специальностей",
+        "tags": [
+          "Templates"
+        ]
+      }
+    },
+    "/api/templates/{specialty}/draft": {
+      "post": {
+        "operationId": "createTemplateDraft",
+        "parameters": [
+          {
+            "name": "specialty",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Specialty"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateVersionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Черновик уже есть"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Начать новую версию",
+        "tags": [
+          "Templates"
+        ]
+      }
+    },
+    "/api/templates/versions/{id}": {
+      "get": {
+        "operationId": "getTemplateVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateVersionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Версия с вопросами",
+        "tags": [
+          "Templates"
+        ]
+      },
+      "put": {
+        "operationId": "saveTemplateDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateVersionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Версия опубликована или её изменил другой сотрудник"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Сохранить черновик целиком",
+        "tags": [
+          "Templates"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteTemplateDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Удалить черновик",
+        "tags": [
+          "Templates"
+        ]
+      }
+    },
+    "/api/templates/versions/{id}/publish": {
+      "post": {
+        "operationId": "publishTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftRevisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateVersionDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Версия опубликована или её изменил другой сотрудник"
+          },
+          "422": {
+            "description": "Анкета не готова: список проблем"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Опубликовать черновик",
+        "tags": [
+          "Templates"
+        ]
+      }
     }
   },
   "info": {
@@ -881,13 +1122,23 @@
           },
           "negative": {
             "type": "boolean",
-            "description": "Не сочетается с другими вариантами"
+            "description": "«Нет»: не сочетается с другими вариантами"
           }
         },
         "required": [
           "value",
           "ru",
           "kk"
+        ]
+      },
+      "ConditionOperator": {
+        "type": "string",
+        "enum": [
+          "EQUALS",
+          "NOT_EQUALS",
+          "INCLUDES",
+          "GREATER_THAN",
+          "LESS_THAN"
         ]
       },
       "QuestionConditionDto": {
@@ -898,13 +1149,10 @@
             "format": "uuid"
           },
           "operator": {
-            "type": "string",
-            "enum": [
-              "EQUALS",
-              "NOT_EQUALS",
-              "INCLUDES",
-              "GREATER_THAN",
-              "LESS_THAN"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConditionOperator"
+              }
             ]
           },
           "value": {
@@ -1483,6 +1731,257 @@
           "submittedAt",
           "confirmedAt",
           "summary"
+        ]
+      },
+      "VersionInfoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "number"
+          },
+          "titleRu": {
+            "type": "string"
+          },
+          "titleKk": {
+            "type": "string"
+          },
+          "questionCount": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "titleRu",
+          "titleKk",
+          "questionCount",
+          "publishedAt",
+          "updatedAt"
+        ]
+      },
+      "TemplateDto": {
+        "type": "object",
+        "properties": {
+          "specialty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Specialty"
+              }
+            ]
+          },
+          "published": {
+            "nullable": true,
+            "description": "Её получают пациенты",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VersionInfoDto"
+              }
+            ]
+          },
+          "draft": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VersionInfoDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "specialty",
+          "published",
+          "draft"
+        ]
+      },
+      "CreateDraftDto": {
+        "type": "object",
+        "properties": {
+          "empty": {
+            "type": "boolean",
+            "description": "true — пустой черновик, false — копия опубликованной версии"
+          }
+        },
+        "required": [
+          "empty"
+        ]
+      },
+      "TemplateVersionStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "PUBLISHED"
+        ]
+      },
+      "TemplateQuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionType"
+              }
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "textRu": {
+            "type": "string"
+          },
+          "textKk": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionOptionDto"
+            }
+          },
+          "scaleMin": {
+            "type": "number",
+            "nullable": true
+          },
+          "scaleMax": {
+            "type": "number",
+            "nullable": true
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionConditionDto"
+            }
+          },
+          "tag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionTag"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "required",
+          "textRu",
+          "textKk",
+          "options",
+          "scaleMin",
+          "scaleMax",
+          "conditions",
+          "tag"
+        ]
+      },
+      "TemplateVersionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "specialty": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Specialty"
+              }
+            ]
+          },
+          "number": {
+            "type": "number"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TemplateVersionStatus"
+              }
+            ]
+          },
+          "titleRu": {
+            "type": "string"
+          },
+          "titleKk": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "specialty",
+          "number",
+          "status",
+          "titleRu",
+          "titleKk",
+          "updatedAt",
+          "questions"
+        ]
+      },
+      "SaveDraftDto": {
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "updatedAt версии, которую видел редактор: чужие правки не затираем"
+          },
+          "titleRu": {
+            "type": "string"
+          },
+          "titleKk": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "updatedAt",
+          "titleRu",
+          "titleKk",
+          "questions"
+        ]
+      },
+      "DraftRevisionDto": {
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "updatedAt версии, которую видел редактор: чужие правки не затираем"
+          }
+        },
+        "required": [
+          "updatedAt"
         ]
       }
     }

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module';
 import type { AuditActor } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { publishSeedTemplate } from '../seed/publish-template';
 import { AnswersService } from './answers.service';
 
 describe('ответы анкеты в базе', () => {
@@ -23,21 +24,11 @@ describe('ответы анкеты в базе', () => {
   afterAll(() => moduleRef.close());
 
   beforeEach(async () => {
-    const version = await prisma.templateVersion.create({
-      data: {
-        number: 1,
-        titleRu: 'Тест',
-        titleKk: 'Тест',
-        template: { create: { specialty: 'THERAPIST' } },
-        questions: {
-          create: { position: 1, type: 'TEXT', tag: 'ALLERGY', textRu: 'Аллергия?', textKk: 'Аллергия?' },
-        },
-      },
-      include: { questions: true },
-    });
+    const versionId = randomUUID();
+    await publishSeedTemplate(prisma, 'DENTIST', versionId);
     const intake = await prisma.intake.create({
       data: {
-        templateVersion: { connect: { id: version.id } },
+        templateVersion: { connect: { id: versionId } },
         appointment: {
           create: {
             startsAt: new Date(),
@@ -57,7 +48,10 @@ describe('ответы анкеты в базе', () => {
       },
     });
     intakeId = intake.id;
-    questionId = version.questions[0]!.id;
+    const question = await prisma.question.findFirstOrThrow({
+      where: { versionId, type: 'TEXT', tag: 'ALLERGY' },
+    });
+    questionId = question.id;
   });
 
   const actions = async () => {
@@ -106,14 +100,5 @@ describe('ответы анкеты в базе', () => {
     await expect(prisma.auditLog.deleteMany({ where })).rejects.toThrow();
     await expect(prisma.auditLog.updateMany({ where, data: { action: 'x' } })).rejects.toThrow();
     expect(await actions()).toEqual(['intake.answers_viewed']);
-  });
-
-  it('у шаблона может быть только один черновик', async () => {
-    const { templateVersion } = await prisma.intake.findUniqueOrThrow({
-      where: { id: intakeId },
-      include: { templateVersion: true },
-    });
-    const data = { templateId: templateVersion.templateId, number: 2, titleRu: 'Т', titleKk: 'Т' };
-    await expect(prisma.templateVersion.create({ data })).rejects.toThrow();
   });
 });

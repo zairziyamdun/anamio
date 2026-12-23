@@ -1,5 +1,5 @@
-import type { AnswerValue, ConditionOperator, Locale } from '@anamio/shared';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import type { AnswerValue, Locale } from '@anamio/shared';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -12,7 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { LOCALES } from '@anamio/shared';
-import { QuestionType } from '../generated/prisma/client';
+import { QuestionDto } from '../templates/question.dto';
 
 const ANSWER_SCHEMA = [
   { type: 'string' },
@@ -73,60 +73,6 @@ export class SubmitDto extends SaveAnswersDto {
 export class SubmittedDto {
   @ApiProperty()
   submittedAt: Date;
-}
-
-export class QuestionOptionDto {
-  @ApiProperty()
-  value: string;
-
-  @ApiProperty()
-  ru: string;
-
-  @ApiProperty()
-  kk: string;
-
-  @ApiPropertyOptional({ description: 'Не сочетается с другими вариантами' })
-  negative?: boolean;
-}
-
-export class QuestionConditionDto {
-  @ApiProperty({ format: 'uuid' })
-  sourceQuestionId: string;
-
-  @ApiProperty({ enum: ['EQUALS', 'NOT_EQUALS', 'INCLUDES', 'GREATER_THAN', 'LESS_THAN'] })
-  operator: ConditionOperator;
-
-  @ApiProperty({ oneOf: [{ type: 'string' }, { type: 'number' }] })
-  value: string | number;
-}
-
-export class QuestionDto {
-  @ApiProperty({ format: 'uuid' })
-  id: string;
-
-  @ApiProperty({ enum: QuestionType, enumName: 'QuestionType' })
-  type: QuestionType;
-
-  @ApiProperty()
-  required: boolean;
-
-  @ApiProperty()
-  textRu: string;
-
-  @ApiProperty()
-  textKk: string;
-
-  @ApiProperty({ type: [QuestionOptionDto] })
-  options: QuestionOptionDto[];
-
-  @ApiProperty({ type: Number, nullable: true })
-  scaleMin: number | null;
-
-  @ApiProperty({ type: Number, nullable: true })
-  scaleMax: number | null;
-
-  @ApiProperty({ type: [QuestionConditionDto] })
-  conditions: QuestionConditionDto[];
 }
 
 export class IntakeFormDto {

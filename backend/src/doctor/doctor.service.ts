@@ -3,7 +3,7 @@ import { toPatientDto } from '../appointments/appointments.service';
 import { type AuditActor, AuditService } from '../audit/audit.service';
 import { EMR_PROVIDER, type EmrProvider } from '../emr/emr-provider';
 import { AnswersService } from '../intake/answers.service';
-import { QUESTIONS_INCLUDE, toFormQuestion } from '../intake/form';
+import { QUESTIONS_INCLUDE, toFormQuestion } from '../templates/form';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AppointmentCardDto } from './doctor.dto';
 import { buildSummary } from './summary';

@@ -14,6 +14,7 @@ const SECTIONS = {
   DOCTOR: [{ to: '/staff/appointments', label: 'staff.appointments' }],
   ADMIN: [
     { to: '/staff/registry', label: 'staff.registry' },
+    { to: '/staff/templates', label: 'staff.templates' },
     { to: '/staff/demo', label: 'staff.demoPhone' },
   ],
 } as const;

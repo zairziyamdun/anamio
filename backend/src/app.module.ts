@@ -9,6 +9,7 @@ import { DoctorModule } from './doctor/doctor.module';
 import { HealthModule } from './health/health.module';
 import { IntakeModule } from './intake/intake.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { TemplatesModule } from './templates/templates.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { PrismaModule } from './prisma/prisma.module';
     IntakeModule,
     AppointmentsModule,
     DoctorModule,
+    TemplatesModule,
   ],
 })
 export class AppModule {}
