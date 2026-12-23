@@ -21,8 +21,14 @@ describe('App', () => {
 
   it('переключает язык и запоминает выбор', async () => {
     open('/');
-    fireEvent.click(screen.getByRole('button', { name: 'Қазақша' }));
-    await screen.findByRole('heading', { name: 'Қабылдау алдындағы сауалнама' });
+    // Главная загружается отдельным чанком: под нагрузкой секунды по умолчанию не хватает
+    const [button] = await screen.findAllByRole(
+      'button',
+      { name: 'Қазақша' },
+      { timeout: 4000 },
+    );
+    fireEvent.click(button!);
+    await screen.findByRole('heading', { level: 1, name: /^Қабылдауыңыз/ });
     expect(document.documentElement.lang).toBe('kk');
     expect(localStorage.getItem('anamio.locale')).toBe('kk');
   });

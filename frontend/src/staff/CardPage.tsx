@@ -2,18 +2,15 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/client';
-import type { components } from '../api/schema';
 import { useLocale } from '../i18n/use-locale';
+import { Icon } from '../ui/icons';
 import { Notice } from '../ui/Notice';
+import { Avatar } from './Avatar';
 import { useDay } from './DayPicker';
+import { IntakeStatus } from './IntakeStatus';
 import { LoadState } from './LoadState';
+import { SummaryView } from './SummaryView';
 import { useLoad } from './use-load';
-
-type Summary = components['schemas']['SummaryDto'];
-type Item = components['schemas']['SummaryItemDto'];
-
-const TONES = { REPORTED: 'clinical', NOT_STATED: 'warning', DENIED: 'info' } as const;
-const SECTIONS = ['COMPLAINT', 'HISTORY', 'OTHER'] as const;
 
 export function CardPage() {
   const { t } = useTranslation();
@@ -47,88 +44,64 @@ export function CardPage() {
 
   return (
     <>
-      <Link to={`/staff/appointments?date=${date}`}>← {t('card.back')}</Link>
+      <Link className="back" to={`/staff/appointments?date=${date}`}>
+        <Icon name="chevron" />
+        {t('card.back')}
+      </Link>
       {!card && <LoadState status={status} reload={reload} />}
       {card && (
         <>
-          <div>
-            <h1>{card.patient.fullName}</h1>
-            <p>
-              {formatDateTime(card.startsAt)} ·{' '}
-              {t('staff.born', { date: formatDate(card.patient.birthDate) })}
-            </p>
-          </div>
+          <header className="patient">
+            <Avatar name={card.patient.fullName} />
+            <div>
+              <h1>{card.patient.fullName}</h1>
+              <p>
+                {formatDateTime(card.startsAt)} ·{' '}
+                {t('staff.born', { date: formatDate(card.patient.birthDate) })}
+              </p>
+            </div>
+            <IntakeStatus status={card.intakeStatus} />
+          </header>
           {!card.summary && (
             <Notice
               tone="info"
               title={t(card.intakeStatus === null ? 'card.noIntake' : 'card.waiting')}
             />
           )}
-          {card.summary && <SummaryView summary={card.summary} />}
           {card.summary && (
-            <section className="card">
-              {card.submittedAt && (
-                <p>{t('card.submitted', { date: formatDateTime(card.submittedAt) })}</p>
-              )}
-              {error && <Notice tone="error" title={error} />}
-              {card.confirmedAt ? (
-                <Notice
-                  tone="success"
-                  title={t('card.confirmed', { date: formatDateTime(card.confirmedAt) })}
-                />
-              ) : (
-                <>
-                  <p>{t('card.confirmHint')}</p>
-                  <button
-                    type="button"
-                    className="button primary"
-                    disabled={busy}
-                    onClick={() => void confirm()}
-                  >
-                    {t(busy ? 'card.confirming' : 'card.confirm')}
-                  </button>
-                </>
-              )}
-            </section>
+            <div className="split">
+              <div className="stack">
+                <SummaryView summary={card.summary} />
+              </div>
+              <section className="card split-aside">
+                <h2>{t('card.decision')}</h2>
+                {card.submittedAt && (
+                  <p>{t('card.submitted', { date: formatDateTime(card.submittedAt) })}</p>
+                )}
+                {error && <Notice tone="error" title={error} />}
+                {card.confirmedAt ? (
+                  <Notice
+                    tone="success"
+                    title={t('card.confirmed', { date: formatDateTime(card.confirmedAt) })}
+                  />
+                ) : (
+                  <>
+                    <p>{t('card.confirmHint')}</p>
+                    <button
+                      type="button"
+                      className="button primary"
+                      disabled={busy}
+                      onClick={() => void confirm()}
+                    >
+                      {t(busy ? 'card.confirming' : 'card.confirm')}
+                    </button>
+                  </>
+                )}
+              </section>
+            </div>
           )}
         </>
       )}
     </>
-  );
-}
-
-function SummaryView({ summary }: { summary: Summary }) {
-  const { t } = useTranslation();
-  const tagged = (tag: Item['tag']) => summary.items.filter((item) => item.tag === tag);
-  return (
-    <>
-      <Notice tone={TONES[summary.allergy]} title={t(`card.allergy.${summary.allergy}`)}>
-        <Items items={tagged('ALLERGY')} />
-      </Notice>
-      <Notice tone={TONES[summary.medication]} title={t(`card.medication.${summary.medication}`)}>
-        <Items items={tagged('MEDICATION')} />
-      </Notice>
-      {SECTIONS.filter((tag) => tagged(tag).length > 0).map((tag) => (
-        <section key={tag} className="card">
-          <h2>{t(`card.section.${tag}`)}</h2>
-          <Items items={tagged(tag)} />
-        </section>
-      ))}
-    </>
-  );
-}
-
-function Items({ items }: { items: Item[] }) {
-  const { t } = useTranslation();
-  const { locale, pick } = useLocale();
-  return (
-    <dl className="answers">
-      {items.map((item) => (
-        <div key={item.questionId}>
-          <dt>{pick(item)}</dt>
-          <dd>{(locale === 'kk' ? item.valueKk : item.valueRu) ?? t('form.notStated')}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

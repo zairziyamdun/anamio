@@ -37,7 +37,8 @@ const STATES = ['success', 'warning', 'error', 'clinical-alert', 'info'];
 const TEXT: [string, string[]][] = [
   ['foreground', SURFACES],
   ['foreground-secondary', ['background', 'surface']],
-  ['foreground-inverse', ['surface-inverse']],
+  ['foreground-inverse', ['surface-inverse', 'surface-brand']],
+  ['foreground-inverse-secondary', ['surface-inverse', 'surface-brand']],
   ['action-primary', SURFACES],
   [
     'action-primary-foreground',
@@ -58,6 +59,7 @@ const NON_TEXT: [string, string[]][] = [
   ['border-hover', SURFACES],
   ['border-focus', SURFACES],
   ['focus-ring', SURFACES],
+  ['border-control-inverse', ['surface-inverse', 'surface-brand']],
 ];
 
 const pairs = (list: [string, string[]][]) =>

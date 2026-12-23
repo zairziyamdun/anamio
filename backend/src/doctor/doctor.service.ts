@@ -1,3 +1,4 @@
+import { buildSummary } from '@anamio/shared';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { toPatientDto } from '../appointments/appointments.service';
 import { type AuditActor, AuditService } from '../audit/audit.service';
@@ -6,7 +7,6 @@ import { AnswersService } from '../intake/answers.service';
 import { QUESTIONS_INCLUDE, toFormQuestion } from '../templates/form';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AppointmentCardDto } from './doctor.dto';
-import { buildSummary } from './summary';
 
 @Injectable()
 export class DoctorService {

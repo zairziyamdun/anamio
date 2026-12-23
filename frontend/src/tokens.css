@@ -16,6 +16,11 @@
   --primary-900: #18372f;
   --primary-950: #10251f;
 
+  /* Примитивы: глубокий зелёный главной страницы */
+  --evergreen-700: #06513a;
+  --evergreen-800: #04402e;
+  --evergreen-900: #033123;
+
   /* Примитивы: нейтральные */
   --neutral-0: #ffffff;
   --neutral-50: #f5f6f2;
@@ -36,13 +41,18 @@
   --surface-hover: var(--primary-50);
   --surface-subtle: var(--neutral-100);
   --surface-selected: var(--primary-100);
+  /* Спокойная плашка главной страницы */
+  --surface-mist: #e6eee7;
   --surface-inverse: var(--primary-950);
+  /* Крупные фирменные плоскости: только страницы вне рабочего интерфейса */
+  --surface-brand: var(--primary-700);
 
   /* Текст. Вторичный — только на --background и --surface */
   --foreground: var(--neutral-900);
   --foreground-secondary: var(--neutral-600);
   --foreground-disabled: var(--neutral-500);
   --foreground-inverse: var(--neutral-0);
+  --foreground-inverse-secondary: var(--primary-200);
 
   /* Основное действие */
   --action-primary: var(--primary-700);
@@ -61,6 +71,14 @@
   --border-control: var(--neutral-500);
   --border-hover: var(--neutral-600);
   --border-focus: var(--primary-700);
+  --border-control-inverse: var(--primary-300);
+  --border-subtle-inverse: var(--primary-700);
+
+  /* Фирменный штрих — ответ пациента. Только декор: текст рядом обязателен */
+  --stroke-idle: var(--primary-200);
+  --stroke-active: var(--primary-700);
+  --stroke-idle-inverse: var(--primary-600);
+  --stroke-active-inverse: var(--primary-100);
 
   /* Фокус */
   --focus-ring: var(--primary-700);
@@ -87,6 +105,7 @@
   /* Клиническое предупреждение: не использовать для системных ошибок */
   --clinical-alert: var(--error);
   --clinical-alert-surface: var(--error-surface);
+  --clinical-alert-soft: #fbe6e3;
   --clinical-alert-border: var(--error-border);
   --clinical-alert-foreground: var(--error-foreground);
 
@@ -99,6 +118,9 @@
   /* Недоступное состояние */
   --disabled-surface: var(--neutral-100);
   --disabled-foreground: var(--neutral-500);
+
+  /* Тень карточек поверх фотографии: поверхностью их от фото не отделить */
+  --shadow-photo: rgba(16, 51, 40, 0.2);
 
   /* Затемнение под модальным окном */
   --overlay: rgba(17, 27, 23, 0.48);

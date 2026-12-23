@@ -15,10 +15,9 @@ const loadPatients = () => api.GET('/api/patients');
 interface Props {
   date: string;
   onCreated: (appointment: Appointment, date: string) => void;
-  onClose: () => void;
 }
 
-export function CreateAppointment({ date, onCreated, onClose }: Props) {
+export function CreateAppointment({ date, onCreated }: Props) {
   const { t } = useTranslation();
   const { formatDate } = useLocale();
   const doctors = useLoad(loadDoctors);
@@ -70,8 +69,7 @@ export function CreateAppointment({ date, onCreated, onClose }: Props) {
   }
 
   return (
-    <form className="card" onSubmit={(event) => void create(event)}>
-      <h2>{t('registry.create')}</h2>
+    <form className="stack" onSubmit={(event) => void create(event)}>
       {error && <Notice tone="error" title={error} />}
       <div className="grid">
         <label className="field">
@@ -155,9 +153,6 @@ export function CreateAppointment({ date, onCreated, onClose }: Props) {
       <div className="actions">
         <button type="submit" className="button primary" disabled={busy}>
           {t('registry.submit')}
-        </button>
-        <button type="button" className="button ghost" onClick={onClose}>
-          {t('invitation.close')}
         </button>
       </div>
     </form>

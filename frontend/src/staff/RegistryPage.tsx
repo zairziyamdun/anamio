@@ -3,12 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../api/client';
 import type { components } from '../api/schema';
 import { useLocale } from '../i18n/use-locale';
+import { Dialog } from '../ui/Dialog';
+import { Icon } from '../ui/icons';
 import { Notice } from '../ui/Notice';
+import { Avatar } from './Avatar';
 import { CreateAppointment } from './CreateAppointment';
 import { DayPicker, useDay } from './DayPicker';
 import { IntakeStatus } from './IntakeStatus';
 import { InvitationPanel } from './InvitationPanel';
 import { LoadState } from './LoadState';
+import { PageHeader } from './PageHeader';
+import { Schedule } from './Schedule';
 import { useLoad } from './use-load';
 
 type Appointment = components['schemas']['AppointmentDto'];
@@ -42,64 +47,71 @@ export function RegistryPage() {
 
   return (
     <>
-      <h1>{t('staff.registry')}</h1>
+      <PageHeader title={t('staff.registry')} text={t('staff.registryHint')}>
+        <button type="button" className="button primary" onClick={() => setCreating(true)}>
+          <Icon name="plus" />
+          {t('registry.create')}
+        </button>
+      </PageHeader>
       <DayPicker date={date} onChange={setDate} reload={reload} />
       {error && <Notice tone="error" title={error} />}
-      {invitation && (
-        <InvitationPanel
-          key={invitation.bindToken}
-          invitation={invitation}
-          patient={invitation.patient}
-          onSent={reload}
-          onClose={() => setInvitation(null)}
-        />
-      )}
-      {creating ? (
-        <CreateAppointment
-          date={date}
-          onClose={() => setCreating(false)}
-          onCreated={(appointment, day) => {
-            setCreating(false);
-            setDate(day);
-            void invite(appointment);
-          }}
-        />
-      ) : (
-        <div>
-          <button type="button" className="button primary" onClick={() => setCreating(true)}>
-            {t('registry.create')}
-          </button>
-        </div>
-      )}
       {!data && <LoadState status={status} reload={reload} />}
-      {data?.length === 0 && <p>{t('staff.empty')}</p>}
-      <ul className="list">
-        {data?.map((appointment) => (
-          <li key={appointment.id} className="list-row">
-            <time dateTime={appointment.startsAt}>{formatTime(appointment.startsAt)}</time>
-            <span className="list-main">
-              {appointment.patient.fullName}
-              <span className="hint">
-                {appointment.doctor.fullName}
-                {appointment.doctor.specialty && ` · ${t(`specialty.${appointment.doctor.specialty}`)}`}
-                {appointment.linkSent && ` · ${t('registry.linkSent')}`}
+      {data && (
+        <Schedule
+          appointments={data}
+          row={(appointment) => (
+            <div className="visit">
+              <time dateTime={appointment.startsAt}>{formatTime(appointment.startsAt)}</time>
+              <Avatar name={appointment.patient.fullName} />
+              <span className="visit-main">
+                <strong>{appointment.patient.fullName}</strong>
+                <span className="hint">
+                  {appointment.doctor.fullName}
+                  {appointment.doctor.specialty &&
+                    ` · ${t(`specialty.${appointment.doctor.specialty}`)}`}
+                  {appointment.linkSent && ` · ${t('registry.linkSent')}`}
+                </span>
               </span>
-            </span>
-            <IntakeStatus status={appointment.intakeStatus} />
-            {(appointment.intakeStatus === 'NOT_STARTED' ||
-              appointment.intakeStatus === 'IN_PROGRESS') && (
-              <button
-                type="button"
-                className="button secondary"
-                aria-label={`${t('registry.invite')}: ${appointment.patient.fullName}`}
-                onClick={() => void invite(appointment)}
-              >
-                {t('registry.invite')}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+              <IntakeStatus status={appointment.intakeStatus} />
+              <span className="visit-action">
+                {(appointment.intakeStatus === 'NOT_STARTED' ||
+                  appointment.intakeStatus === 'IN_PROGRESS') && (
+                  <button
+                    type="button"
+                    className="button secondary"
+                    aria-label={`${t('registry.invite')}: ${appointment.patient.fullName}`}
+                    onClick={() => void invite(appointment)}
+                  >
+                    <Icon name="qr" />
+                    {t('registry.invite')}
+                  </button>
+                )}
+              </span>
+            </div>
+          )}
+        />
+      )}
+      {creating && (
+        <Dialog title={t('registry.create')} onClose={() => setCreating(false)}>
+          <CreateAppointment
+            date={date}
+            onCreated={(appointment, day) => {
+              setCreating(false);
+              setDate(day);
+              void invite(appointment);
+            }}
+          />
+        </Dialog>
+      )}
+      {invitation && (
+        <Dialog
+          key={invitation.bindToken}
+          title={`${t('invitation.title')}: ${invitation.patient}`}
+          onClose={() => setInvitation(null)}
+        >
+          <InvitationPanel invitation={invitation} onSent={reload} />
+        </Dialog>
+      )}
     </>
   );
 }

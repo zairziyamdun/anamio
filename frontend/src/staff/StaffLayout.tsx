@@ -1,21 +1,26 @@
+import '@fontsource-variable/onest';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { api } from '../api/client';
 import type { components } from '../api/schema';
+import { Icon } from '../ui/icons';
 import { LocaleSwitch } from '../ui/LocaleSwitch';
+import { LogoMark } from '../ui/LogoMark';
+import { Avatar } from './Avatar';
 import { LoadState } from './LoadState';
 import { LoginForm } from './LoginForm';
+import './staff.css';
 import { useLoad } from './use-load';
 
 type User = components['schemas']['UserDto'];
 
 const SECTIONS = {
-  DOCTOR: [{ to: '/staff/appointments', label: 'staff.appointments' }],
+  DOCTOR: [{ to: '/staff/appointments', label: 'staff.appointments', icon: 'calendar' }],
   ADMIN: [
-    { to: '/staff/registry', label: 'staff.registry' },
-    { to: '/staff/templates', label: 'staff.templates' },
-    { to: '/staff/demo', label: 'staff.demoPhone' },
+    { to: '/staff/registry', label: 'staff.registry', icon: 'calendar' },
+    { to: '/staff/templates', label: 'staff.templates', icon: 'form' },
+    { to: '/staff/demo', label: 'staff.demoPhone', icon: 'phone' },
   ],
 } as const;
 
@@ -40,9 +45,11 @@ export function StaffLayout() {
   const user = me.data ?? loggedIn;
   if (!user) {
     return (
-      <main className="page">
-        <LoadState status={me.status} reload={me.reload} />
-      </main>
+      <div className="staff">
+        <main className="staff-main">
+          <LoadState status={me.status} reload={me.reload} />
+        </main>
+      </div>
     );
   }
 
@@ -57,25 +64,41 @@ export function StaffLayout() {
   }
 
   return (
-    <>
-      <header className="topbar">
-        <strong>Anamio</strong>
+    <div className="staff staff-shell">
+      <aside className="sidebar">
+        <Link to="/staff" className="brand">
+          <LogoMark />
+          Anamio
+        </Link>
         <nav aria-label={t('staff.navigation')}>
-          {sections.map(({ to, label }) => (
+          {sections.map(({ to, label, icon }) => (
             <NavLink key={to} to={to}>
+              <Icon name={icon} />
               {t(label)}
             </NavLink>
           ))}
         </nav>
-        <LocaleSwitch />
-        <span className="topbar-user">{user.fullName}</span>
-        <button type="button" className="button ghost" onClick={() => void logout()}>
-          {t('staff.logout')}
-        </button>
-      </header>
-      <main className="page page-wide">
+        <LocaleSwitch compact />
+        <div className="account">
+          <Avatar name={user.fullName} />
+          <p>
+            <strong>{user.fullName}</strong>
+            <span className="hint">{t(`staff.role.${user.role}`)}</span>
+          </p>
+          <button
+            type="button"
+            className="button ghost icon-button"
+            aria-label={t('staff.logout')}
+            title={t('staff.logout')}
+            onClick={() => void logout()}
+          >
+            <Icon name="logout" />
+          </button>
+        </div>
+      </aside>
+      <main className="staff-main">
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }

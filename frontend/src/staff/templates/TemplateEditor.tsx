@@ -12,6 +12,7 @@ import { api } from '../../api/client';
 import type { components } from '../../api/schema';
 import { useLocale } from '../../i18n/use-locale';
 import { ConfirmButton } from '../../ui/ConfirmButton';
+import { Icon } from '../../ui/icons';
 import { Notice } from '../../ui/Notice';
 import { DraftSaver, type SaveDraft } from './draft-saver';
 import { moveQuestion, newQuestion, removeQuestion } from './edit';
@@ -132,106 +133,113 @@ export function TemplateEditor({ version, reload }: { version: Version; reload: 
         </Notice>
       )}
 
-      {preview ? (
-        <TemplatePreview questions={questions} />
-      ) : (
-        <>
-          <section className="card grid">
-            {titleField('titleRu')}
-            {titleField('titleKk')}
-          </section>
-          <h2>{t('builder.questions', { count: questions.length })}</h2>
-          <ol className="list">
-            {questions.map((question, index) => (
-              <li key={question.id} className="card">
-                <QuestionRow
-                  question={question}
-                  number={index + 1}
-                  questions={questions}
-                  problems={problems}
-                  open={openId === question.id}
-                  onToggle={() =>
-                    setOpenId((current) => (current === question.id ? null : question.id))
-                  }
-                />
-                {openId === question.id && (
-                  <>
-                    <QuestionEditor
+      <div className="split">
+        <div className="stack">
+          {preview ? (
+            <TemplatePreview questions={questions} />
+          ) : (
+            <>
+              <section className="card grid">
+                {titleField('titleRu')}
+                {titleField('titleKk')}
+              </section>
+              <h2>{t('builder.questions', { count: questions.length })}</h2>
+              <ol className="list">
+                {questions.map((question, index) => (
+                  <li key={question.id} id={`question-${question.id}`} className="card">
+                    <QuestionRow
                       question={question}
-                      above={questions.slice(0, index)}
-                      onChange={(update) =>
-                        setQuestions((all) =>
-                          all.map((item) => (item.id === question.id ? update(item) : item)),
-                        )
+                      number={index + 1}
+                      questions={questions}
+                      problems={problems}
+                      open={openId === question.id}
+                      onToggle={() =>
+                        setOpenId((current) => (current === question.id ? null : question.id))
                       }
                     />
-                    <div className="actions">
-                      <button
-                        type="button"
-                        className="button secondary"
-                        disabled={index === 0}
-                        onClick={() => setQuestions((all) => moveQuestion(all, index, -1))}
-                      >
-                        ↑ {t('builder.up')}
-                      </button>
-                      <button
-                        type="button"
-                        className="button secondary"
-                        disabled={index === questions.length - 1}
-                        onClick={() => setQuestions((all) => moveQuestion(all, index, 1))}
-                      >
-                        ↓ {t('builder.down')}
-                      </button>
-                      <ConfirmButton
-                        label={t('builder.deleteQuestion')}
-                        question={t('builder.deleteQuestionConfirm')}
-                        onConfirm={() => setQuestions((all) => removeQuestion(all, question.id))}
-                      />
-                    </div>
-                  </>
-                )}
-              </li>
-            ))}
-          </ol>
-          <button
-            type="button"
-            className="button secondary"
-            disabled={questions.length >= MAX_QUESTIONS}
-            onClick={() => {
-              const question = newQuestion();
-              setQuestions((all) => [...all, question]);
-              setOpenId(question.id);
-            }}
-          >
-            {t('builder.addQuestion')}
-          </button>
-        </>
-      )}
-
-      <section className="card">
-        <Problems content={content} problems={problems} onOpen={(id) => {
-          setPreview(false);
-          setOpenId(id);
-        }} />
-        {error && <Notice tone="error" title={error} />}
-        <div className="actions">
-          <ConfirmButton
-            tone="primary"
-            label={t('builder.publish')}
-            question={t('builder.publishConfirm')}
-            disabled={busy || problems.length > 0 || sync === 'conflict'}
-            onConfirm={() => void publish()}
-          />
-          <ConfirmButton
-            label={t('builder.deleteDraft')}
-            question={t('builder.deleteDraftConfirm')}
-            disabled={busy}
-            onConfirm={() =>
-              void finish(() => api.DELETE('/api/templates/versions/{id}', { params }))
-            }
-          />
+                    {openId === question.id && (
+                      <>
+                        <QuestionEditor
+                          question={question}
+                          above={questions.slice(0, index)}
+                          onChange={(update) =>
+                            setQuestions((all) =>
+                              all.map((item) => (item.id === question.id ? update(item) : item)),
+                            )
+                          }
+                        />
+                        <div className="actions">
+                          <button
+                            type="button"
+                            className="button secondary"
+                            disabled={index === 0}
+                            onClick={() => setQuestions((all) => moveQuestion(all, index, -1))}
+                          >
+                            ↑ {t('builder.up')}
+                          </button>
+                          <button
+                            type="button"
+                            className="button secondary"
+                            disabled={index === questions.length - 1}
+                            onClick={() => setQuestions((all) => moveQuestion(all, index, 1))}
+                          >
+                            ↓ {t('builder.down')}
+                          </button>
+                          <ConfirmButton
+                            label={t('builder.deleteQuestion')}
+                            question={t('builder.deleteQuestionConfirm')}
+                            onConfirm={() => setQuestions((all) => removeQuestion(all, question.id))}
+                          />
+                        </div>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <button
+                type="button"
+                className="button secondary"
+                disabled={questions.length >= MAX_QUESTIONS}
+                onClick={() => {
+                  const question = newQuestion();
+                  setQuestions((all) => [...all, question]);
+                  setOpenId(question.id);
+                }}
+              >
+                <Icon name="plus" />
+                {t('builder.addQuestion')}
+              </button>
+            </>
+          )}
         </div>
-      </section>
+        <section className="card split-aside">
+          <Problems content={content} problems={problems} onOpen={(id) => {
+            setPreview(false);
+            setOpenId(id);
+            requestAnimationFrame(() =>
+              document.getElementById(`question-${id}`)?.scrollIntoView({ block: 'start' }),
+            );
+          }} />
+          {error && <Notice tone="error" title={error} />}
+          <div className="actions">
+            <ConfirmButton
+              tone="primary"
+              label={t('builder.publish')}
+              question={t('builder.publishConfirm')}
+              disabled={busy || problems.length > 0 || sync === 'conflict'}
+              onConfirm={() => void publish()}
+            />
+            <ConfirmButton
+              label={t('builder.deleteDraft')}
+              question={t('builder.deleteDraftConfirm')}
+              disabled={busy}
+              onConfirm={() =>
+                void finish(() => api.DELETE('/api/templates/versions/{id}', { params }))
+              }
+            />
+          </div>
+        </section>
+      </div>
     </>
   );
 }
@@ -262,7 +270,7 @@ function QuestionRow({ question, number, questions, problems, open, onToggle }: 
         <span>
           {number}. {pick(question) || t('builder.untitled')}
         </span>
-        <span aria-hidden="true">{open ? '▲' : '▼'}</span>
+        <Icon name="chevron" />
       </button>
       <p className="hint">
         {t(`questionTag.${question.tag}`)} · {t(`questionType.${question.type}`)}

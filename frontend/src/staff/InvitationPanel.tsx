@@ -7,12 +7,10 @@ import { Notice } from '../ui/Notice';
 
 interface Props {
   invitation: components['schemas']['InvitationDto'];
-  patient: string;
   onSent: () => void;
-  onClose: () => void;
 }
 
-export function InvitationPanel({ invitation, patient, onSent, onClose }: Props) {
+export function InvitationPanel({ invitation, onSent }: Props) {
   const { t } = useTranslation();
   const [state, setState] = useState<'idle' | 'busy' | 'started' | 'disabled' | 'failed'>('idle');
 
@@ -30,10 +28,7 @@ export function InvitationPanel({ invitation, patient, onSent, onClose }: Props)
   }
 
   return (
-    <section className="card">
-      <h2>
-        {t('invitation.title')}: {patient}
-      </h2>
+    <div className="stack invitation">
       {invitation.botUrl ? (
         <>
           <p>{t('invitation.scan')}</p>
@@ -63,11 +58,6 @@ export function InvitationPanel({ invitation, patient, onSent, onClose }: Props)
         </>
       )}
       <p className="hint">{t('invitation.once')}</p>
-      <div>
-        <button type="button" className="button ghost" onClick={onClose}>
-          {t('invitation.close')}
-        </button>
-      </div>
-    </section>
+    </div>
   );
 }

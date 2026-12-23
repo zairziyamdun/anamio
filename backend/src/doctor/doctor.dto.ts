@@ -1,7 +1,7 @@
+import { ALERT_STATES, type AlertState } from '@anamio/shared';
 import { ApiProperty } from '@nestjs/swagger';
 import { PatientDto } from '../appointments/appointments.dto';
 import { IntakeStatus, QuestionTag } from '../generated/prisma/client';
-import { ALERT_STATES, type AlertState } from './summary';
 
 export class SummaryItemDto {
   @ApiProperty({ format: 'uuid' })
