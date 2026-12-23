@@ -56,10 +56,14 @@ jobs:
     # Стенд собирается и запускается с чистой базой
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Порты 80 и 443 на машине GitHub иногда уже заняты
+      HTTP_PORT: 8080
+      HTTPS_PORT: 8443
     steps:
       - uses: actions/checkout@v7
       - run: sh deploy/init-env.sh localhost
       - run: docker compose -f deploy/compose.yml up -d --build --wait --wait-timeout 180
-      - run: curl --fail --silent --show-error --insecure https://localhost/api/health
+      - run: curl --fail --silent --show-error --insecure https://localhost:8443/api/health
       - if: failure()
         run: docker compose -f deploy/compose.yml logs --tail 50
